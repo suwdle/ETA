@@ -8,5 +8,25 @@ export function getSupabaseConfig() {
     );
   }
 
+  let projectUrl: URL;
+  try {
+    projectUrl = new URL(url);
+  } catch {
+    throw new Error(
+      "NEXT_PUBLIC_SUPABASE_URL must be the project's API URL, not a Supabase dashboard link.",
+    );
+  }
+
+  if (
+    projectUrl.protocol !== "https:" ||
+    projectUrl.pathname !== "/" ||
+    projectUrl.search ||
+    projectUrl.hash
+  ) {
+    throw new Error(
+      "NEXT_PUBLIC_SUPABASE_URL must be the project's API URL, not a Supabase dashboard link.",
+    );
+  }
+
   return { url, publishableKey };
 }
