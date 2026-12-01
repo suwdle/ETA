@@ -15,6 +15,8 @@ const navigationItems = [
 export function BottomNavigation() {
   const pathname = usePathname();
 
+  if (pathname === "/login") return null;
+
   return (
     <footer className="fixed inset-x-0 bottom-0 z-30 border-t border-border/90 bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur">
       <nav aria-label="주요 메뉴" className="mx-auto grid h-16 max-w-3xl grid-cols-5 px-1 sm:px-2">

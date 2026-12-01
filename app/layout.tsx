@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { Plane } from "lucide-react";
+import { AuthActions } from "@/components/auth/auth-actions";
 import { BottomNavigation } from "@/components/bottom-navigation";
 import { AppDataProvider } from "@/hooks/use-app-data";
 import "./globals.css";
@@ -29,6 +30,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
                 <p className="text-sm font-semibold leading-5">ETA</p>
                 <p className="text-xs text-muted-foreground">Essential Timetable for Airforce</p>
               </div>
+              <AuthActions />
             </div>
           </header>
           <AppDataProvider>

@@ -1,0 +1,50 @@
+"use client";
+
+import { useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { createClient } from "@/lib/supabase/client";
+
+export function AuthActions() {
+  const pathname = usePathname();
+  const router = useRouter();
+  const [errorMessage, setErrorMessage] = useState("");
+  const [isSigningOut, setIsSigningOut] = useState(false);
+
+  if (pathname === "/login") return null;
+
+  async function signOut() {
+    setIsSigningOut(true);
+    setErrorMessage("");
+
+    try {
+      const { error } = await createClient().auth.signOut();
+      if (error) {
+        setErrorMessage(error.message);
+        return;
+      }
+
+      router.replace("/login");
+      router.refresh();
+    } catch (error) {
+      setErrorMessage(
+        error instanceof Error ? error.message : "로그아웃하지 못했습니다.",
+      );
+    } finally {
+      setIsSigningOut(false);
+    }
+  }
+
+  return (
+    <div className="ml-auto flex items-center gap-2">
+      {errorMessage && <span className="text-xs text-destructive" role="alert">{errorMessage}</span>}
+      <button
+        className="min-h-9 rounded-lg border border-border px-3 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-60"
+        disabled={isSigningOut}
+        onClick={() => void signOut()}
+        type="button"
+      >
+        {isSigningOut ? "로그아웃 중..." : "로그아웃"}
+      </button>
+    </div>
+  );
+}
