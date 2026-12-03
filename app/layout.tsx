@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { Plane } from "lucide-react";
 import { AuthActions } from "@/components/auth/auth-actions";
 import { BottomNavigation } from "@/components/bottom-navigation";
+import { DataSyncStatus } from "@/components/data-sync-status";
 import { AppDataProvider } from "@/hooks/use-app-data";
 import "./globals.css";
 
@@ -34,6 +35,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
             </div>
           </header>
           <AppDataProvider>
+            <DataSyncStatus />
             <main className="mx-auto w-full max-w-3xl flex-1 px-5 pb-28 pt-8 sm:px-8">
               {children}
             </main>

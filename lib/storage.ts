@@ -236,6 +236,13 @@ export function loadAppData(): AppData {
   }
 }
 
+export function loadLegacyAppDataForMigration(): AppData | null {
+  if (typeof window === "undefined") return null;
+  const storedData = window.localStorage.getItem(STORAGE_KEY);
+  if (storedData === null) return null;
+  return normalizeAppData(JSON.parse(storedData) as unknown);
+}
+
 export function saveAppData(data: AppData): void {
   if (typeof window === "undefined") return;
   window.localStorage.setItem(STORAGE_KEY, JSON.stringify(data));

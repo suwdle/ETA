@@ -20,7 +20,7 @@
 * 다른 사람이 제안한 일정 관리
 * 일정 상태 관리
 * 모든 주요 군 관련 수치를 **자동 계산하면서도 사용자가 직접 변경 가능**
-* 서버/회원가입 없이 개인이 빠르게 사용할 수 있도록 구현
+* 이메일 OTP 로그인과 사용자별 서버 저장으로 여러 기기에서 같은 데이터를 사용
 
 ---
 
@@ -36,13 +36,13 @@
 * 터치하기 쉬운 버튼 크기
 * 복잡한 테이블 최소화
 
-### 2.2 개인용
+### 2.2 개인용 계정
 
-MVP에서는 로그인과 회원가입을 구현하지 않는다.
+각 사용자는 이메일 OTP로 로그인하고 자신의 일정 데이터를 관리한다.
 
-* 사용자 1명이 자신의 기기에서 사용
-* 다른 사람을 계정으로 관리하지 않음
-* 일정 제안 시 이름을 직접 입력하여 구분
+* 계정별 데이터를 Supabase Row Level Security(RLS)로 분리
+* 친구 시스템 없이 일정 제안 시 이름을 직접 입력하여 구분
+* 인증되지 않은 요청은 앱 화면에서 로그인으로 이동
 
 예:
 
@@ -96,6 +96,7 @@ MVP에서는 로그인과 회원가입을 구현하지 않는다.
 ## 3.2 배포
 
 * GitHub
+* Supabase
 * Vercel
 
 구조:
@@ -118,25 +119,21 @@ Pull Request 생성 시 Vercel Preview Deployment를 사용할 수 있도록 한
 
 # 4. 데이터 저장 방식
 
-## 4.1 MVP
+## 4.1 서버 저장
 
-DB를 사용하지 않는다.
-
-브라우저의 `localStorage`를 사용한다.
+로그인 후 Supabase PostgreSQL에 사용자별 데이터를 저장한다.
 
 ```text
 Browser
-└── localStorage
-    └── airplanner-data
+  ↓ Supabase Auth session + publishable key
+Supabase
+  ├── Auth
+  └── PostgreSQL + Row Level Security
 ```
 
-### 장점
+앱은 사용자의 Auth 세션으로 데이터를 읽고 쓴다. `service_role` 키는 브라우저나 앱 환경 변수에 절대 넣지 않는다. 테이블별 RLS 정책은 `auth.uid()`와 행의 사용자 ID가 일치하는 경우만 허용한다.
 
-* 서버 구축 불필요
-* 로그인 불필요
-* 구현이 매우 간단
-* 개인용으로 충분
-* Vercel에서 별도의 백엔드 없이 사용 가능
+앱 데이터 동기화는 설정, 휴가, 외박, 일정 테이블에 여러 요청을 보내므로 단일 트랜잭션이 아니다. 오류가 발생하면 화면에 표시하고 재시도할 수 있어야 한다. 변경 전 JSON 백업을 권장한다.
 
 ---
 
@@ -170,21 +167,9 @@ eta-backup-2026-09-26.json
 
 ---
 
-## 4.3 중요
+## 4.3 기존 브라우저 데이터
 
-Vercel의 서버 파일 시스템에 JSON을 저장하는 방식은 사용하지 않는다.
-
-MVP에서는:
-
-```text
-localStorage
-+
-JSON Backup/Restore
-```
-
-방식을 사용한다.
-
-추후 여러 기기 동기화가 필요해질 경우 Supabase 등의 DB를 추가하는 것을 Phase 2로 고려한다.
+서버 데이터가 비어 있고 로그인한 브라우저에 이전 `localStorage` 데이터가 있으면 사용자가 선택해 계정으로 가져올 수 있다. 기존 백업은 설정 화면의 JSON 복원으로도 가져올 수 있다. 가져온 데이터는 서버 동기화 상태가 성공인지 확인한다.
 
 ---
 
@@ -1474,23 +1459,11 @@ calculateDuration(
 
 ---
 
-# 27. localStorage 관리
+# 27. 브라우저 데이터 이전
 
-`lib/storage.ts`
+`lib/storage.ts`의 `airplanner-data`는 로그인 전 버전의 데이터를 한 번 가져오기 위한 용도로만 읽는다. 일반 데이터 로드 및 저장의 원본은 Supabase다.
 
-```ts
-const STORAGE_KEY = "airplanner-data";
-```
-
-함수:
-
-```ts
-loadAppData()
-saveAppData(data)
-clearAppData()
-exportAppData()
-importAppData()
-```
+서버에 데이터가 없는 계정은 이전 브라우저 데이터를 가져올지 또는 새 데이터로 시작할지 선택한다. JSON 백업/복원은 계속 지원한다.
 
 ---
 
@@ -1528,12 +1501,14 @@ useAppData()
 
 ---
 
-## Phase 2 — 데이터
+## Phase 2 — 데이터 및 서버 기반
 
 * Type 정의
-* localStorage
+* Supabase migration과 RLS
+* 사용자별 데이터 읽기/저장
 * 기본값
-* 데이터 로드/저장
+* 동기화 상태 및 오류 재시도
+* 기존 브라우저 데이터 이전
 
 ---
 
@@ -1598,11 +1573,8 @@ useAppData()
 
 다음 기능은 구현하지 않는다.
 
-* 회원가입
-* 로그인
 * 친구 시스템
-* 서버 DB
-* 실시간 동기화
+* 실시간 동기화 / 실시간 알림
 * 채팅
 * 푸시 알림
 * 결제
@@ -1733,10 +1705,13 @@ main merge
 
 ### 데이터
 
-* [ ] localStorage 저장
+* [ ] Supabase 사용자별 저장
+* [ ] RLS 사용자 데이터 격리
+* [ ] 저장 오류 표시 및 재시도
 * [ ] 자동 저장
 * [ ] JSON 백업
 * [ ] JSON 복원
+* [ ] 로그인 전 브라우저 데이터 이전
 * [ ] 전체 초기화
 
 ### UI
@@ -1754,8 +1729,8 @@ main merge
 이 프로젝트를 구현하는 AI 코딩 에이전트는 다음 원칙을 따른다.
 
 1. **MVP 범위를 임의로 확장하지 않는다.**
-2. DB를 추가하지 않는다.
-3. 인증 시스템을 추가하지 않는다.
+2. 사용자 데이터는 Supabase RLS를 통해 계정별로 격리한다.
+3. 클라이언트에 `service_role` key를 노출하지 않는다.
 4. 모든 휴가 관련 기본값은 사용자가 수정할 수 있게 한다.
 5. 계산 결과와 저장된 실제 데이터를 구분한다.
 6. 휴가 일정과 휴가 사용량의 데이터 일관성을 유지한다.
@@ -1791,7 +1766,7 @@ main merge
                          │
                        캘린더
                          │
-                     localStorage
+                     Supabase
                          │
                    JSON Backup
                          │
@@ -1800,4 +1775,67 @@ main merge
                       Vercel
 ```
 
-핵심은 **“자동으로 계산해 주지만, 실제 상황과 다르면 사용자가 직접 수정할 수 있는 개인용 공군 일정/휴가 플래너”**로 정의한다.
+핵심은 **“자동으로 계산해 주지만, 실제 상황과 다르면 사용자가 직접 수정할 수 있고, 이메일 계정으로 여러 기기에서 이어 쓰는 개인용 공군 일정/휴가 플래너”**로 정의한다.
+
+---
+
+# 36. 서버 구축 및 배포 프로세스
+
+## 36.1 구성 요소와 사전 준비
+
+* Supabase 프로젝트: OTP 인증, PostgreSQL, RLS
+* GitHub: 소스 및 SQL migration 관리
+* Vercel: Next.js 앱 빌드와 배포
+* 운영 담당자: Supabase/Vercel 프로젝트 접근 권한, 서비스 이메일 발신 설정
+
+운영 데이터에는 개인 일정이 포함될 수 있으므로 필요한 지역과 보관 기간을 검토한다. 부대 위치, 작전, 당직 등 군사·민감 정보는 저장하지 않는다.
+
+## 36.2 Supabase 프로젝트 만들기
+
+1. Supabase에서 새 프로젝트를 생성하고 강한 DB 비밀번호를 설정해 비밀 저장소에 보관한다.
+2. 프로젝트의 API 설정에서 Project URL과 publishable key를 확인한다.
+3. API URL은 `https://<project-ref>.supabase.co` 형식이어야 한다. Supabase Dashboard 화면 주소는 API URL이 아니다.
+4. 앱에는 `NEXT_PUBLIC_SUPABASE_URL` 및 `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`만 설정한다. publishable key는 사용자 데이터 권한을 부여하지 않으며, RLS가 반드시 활성화돼야 한다.
+5. `service_role` key, DB 비밀번호, SMTP 비밀번호는 절대 `NEXT_PUBLIC_` 변수나 Git에 넣지 않는다.
+
+## 36.3 데이터베이스 migration 적용
+
+1. PR에서 `supabase/migrations/`의 SQL 변경을 검토한다.
+2. 새 Supabase 프로젝트의 SQL Editor에서 저장소의 migration 파일을 실행한다. 기존 프로젝트에서는 migration 적용 이력을 확인해 같은 migration을 중복 실행하지 않는다.
+3. Table Editor/API Docs에서 `user_settings`, `leaves`, `reward_leaves`, `performance_overnights`, `events` 테이블과 인덱스가 생성됐는지 확인한다.
+4. 다섯 테이블 모두 RLS가 켜져 있고, `authenticated` 사용자만 필요한 CRUD 권한을 가지며, 행 정책이 `auth.uid()`에 연결되는지 확인한다.
+5. 다음 migration부터는 이미 적용된 migration을 수정하지 말고 새 timestamp migration을 추가한다. 운영 DB에는 백업과 staging 검증 후 적용한다.
+
+## 36.4 OTP 이메일 인증 설정
+
+1. Authentication의 Email provider를 활성화하고 이메일 OTP 템플릿이 6자리 토큰(`{{ .Token }}`)을 발송하는지 확인한다. 링크 로그인 템플릿과 혼동하지 않는다.
+2. 개발/Preview/Production의 Site URL과 허용 Redirect URL을 실제 주소에 맞게 설정한다.
+3. 배포 전 테스트 계정으로 메일 수신, 만료/재사용 코드 거부, 로그인 유지, 로그아웃, 인증되지 않은 화면 접근 차단을 확인한다.
+4. 현재 앱은 첫 OTP 로그인 시 계정 생성을 허용한다. 공개 운영 여부와 가입 제한·이메일 발송 한도·커스텀 SMTP 필요성을 확인한다.
+
+## 36.5 로컬 개발 환경
+
+저장소 루트의 무시 대상 파일 `.env.local`에 다음 두 변수를 설정한다. 값을 따옴표로 감싸거나 앞뒤 공백을 넣지 않는다.
+
+```dotenv
+NEXT_PUBLIC_SUPABASE_URL=https://<project-ref>.supabase.co
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
+```
+
+변수는 Next.js 빌드 시 브라우저 번들에 포함되므로 publishable key만 허용한다. `.env.local`은 공유하지 않는다. 설정 후 `npm run dev`에서 OTP 로그인을 확인한다.
+
+## 36.6 Vercel 배포
+
+1. GitHub 저장소를 Vercel 프로젝트로 연결하고 Framework를 Next.js, Build Command를 `npm run build`로 설정한다.
+2. Preview와 Production 각각에 Supabase Project URL 및 publishable key를 입력한다. `NEXT_PUBLIC_` 변수는 빌드 시점 값이 번들에 포함되므로 환경별 값을 설정한 뒤 재배포한다.
+3. Supabase 허용 Redirect URL에 Vercel Preview 주소와 최종 Production 도메인을 등록한다.
+4. PR Preview에서 OTP 로그인, 저장/새로고침, 로그아웃, RLS 분리를 테스트한 뒤 main에 병합한다.
+5. Production 도메인에서 새로고침 후에도 설정·일정·휴가가 유지되고, 서버 저장 오류가 화면에 노출되는지 최종 확인한다.
+
+## 36.7 운영 확인 및 복구
+
+* 두 테스트 계정으로 서로의 데이터가 보이지 않는지 검증한다. RLS를 끄거나 서비스 키로 우회하지 않는다.
+* 변경 전 JSON 백업을 받고, 백업 복원 후 서버 동기화 성공 상태를 확인한다.
+* Supabase의 자동 백업/복구 가능 범위와 보존 기간을 확인하고, 운영 전 복구 절차를 한 번 연습한다.
+* migration 실패 시 앱 배포를 중단하고 DB 백업 및 migration 로그를 확인한다. 운영 migration을 임의로 되돌리거나 기존 migration 파일을 수정하지 않는다.
+* 이메일 발송 한도, DB 용량, 인증 실패, Vercel 빌드/함수 오류를 정기적으로 확인한다.

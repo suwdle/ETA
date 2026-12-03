@@ -47,25 +47,23 @@
 * shadcn/ui
 * date-fns
 * Lucide React
-* localStorage
+* Supabase Auth
+* Supabase PostgreSQL + Row Level Security
 * GitHub
 * Vercel
 
 ---
 
-# 저장 방식
-
-MVP에서는 서버 DB를 사용하지 않는다.
+# 인증 및 저장 방식
 
 ```text
-Browser
-  ↓
-localStorage
-  ↓
-airplanner-data
+Browser ── Auth session ── Supabase Auth
+   └────── User data ───── Supabase PostgreSQL + RLS
 ```
 
-데이터 백업이 필요한 경우 JSON으로 내보낼 수 있다.
+이메일 OTP 로그인 후 Supabase에 사용자별 데이터를 저장한다. 테이블은 RLS로 보호하며 브라우저에는 publishable key만 사용한다. 이전 브라우저 데이터는 로그인 후 선택해 계정으로 가져올 수 있다.
+
+설정 화면에서 데이터 백업을 JSON으로 내보내고 복원할 수 있다.
 
 ```text
 Export JSON
@@ -73,7 +71,23 @@ Export JSON
 airplanner-backup-YYYY-MM-DD.json
 ```
 
-필요할 경우 다시 JSON을 가져올 수 있다.
+## 로컬 개발 환경
+
+저장소 루트의 무시 대상 파일 `.env.local`에 Supabase 프로젝트 API URL 및 publishable key를 설정한다. Dashboard URL은 API URL이 아니다. `.env.local`과 `service_role` key는 커밋하지 않는다.
+
+```dotenv
+NEXT_PUBLIC_SUPABASE_URL=https://<project-ref>.supabase.co
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
+```
+
+`supabase/migrations/`의 SQL을 Supabase 프로젝트에 적용한 뒤 실행한다.
+
+```bash
+npm install
+npm run dev
+```
+
+프로젝트 생성, 인증 설정, migration 및 Vercel 배포 절차는 [서버 구축 및 배포 프로세스](./document.md#36-서버-구축-및-배포-프로세스)를 참고한다.
 
 ---
 
@@ -134,9 +148,9 @@ http://localhost:3000
 
 # Vercel 배포
 
-GitHub 저장소를 Vercel에서 가져오면 Next.js 프로젝트로 자동 감지된다. 별도의 환경 변수나 `vercel.json`은 필요하지 않으며, Build Command는 `npm run build`를 사용한다.
+GitHub 저장소를 Vercel에서 가져오고 Preview/Production 각각에 Supabase URL과 publishable key를 설정한다. `NEXT_PUBLIC_` 변수는 빌드 시 포함되므로 환경별 변수를 설정한 후 재배포해야 한다. 배포 도메인은 Supabase Auth의 허용 Redirect URL에도 등록한다.
 
-앱 데이터는 서버가 아닌 각 브라우저의 `localStorage`에 저장된다. 다른 기기나 브라우저로 데이터를 옮길 때는 설정의 JSON 백업/복원을 사용한다.
+배포 전 인증, 서버 저장, 사용자별 RLS 격리 및 JSON 복원을 테스트한다. 전체 절차는 [서버 구축 및 배포 프로세스](./document.md#36-서버-구축-및-배포-프로세스)를 참고한다.
 
 ---
 
@@ -148,18 +162,19 @@ GitHub 저장소를 Vercel에서 가져오면 Next.js 프로젝트로 자동 감
 
 ## 2. 단순하게
 
-MVP에서는 다음을 사용하지 않는다.
+다음 기능은 아직 제공하지 않는다.
 
-* 로그인
-* 회원가입
-* DB
 * 실시간 동기화
 * 채팅
 * 결제
 * 푸시 알림
 * 군 시스템 연동
 
-## 3. 자동 계산 + 수동 수정
+## 3. 데이터 보호
+
+RLS를 비활성화하지 않고 여러 계정으로 사용자별 데이터 격리를 검증한다. `service_role` key는 브라우저나 `NEXT_PUBLIC_` 변수에 절대 노출하지 않는다. 운영 전에 백업 및 복구 절차를 테스트한다.
+
+## 4. 자동 계산 + 수동 수정
 
 자동 계산을 제공하되 사용자가 실제 상황에 맞게 수정할 수 있어야 한다.
 
@@ -174,11 +189,11 @@ MVP에서는 다음을 사용하지 않는다.
 → 잔여량 = 30 - 사용량
 ```
 
-## 4. 데이터 일관성
+## 5. 데이터 일관성
 
 휴가와 연결된 일정을 수정하거나 삭제하면 휴가 사용량도 함께 갱신한다.
 
-## 5. 날짜
+## 6. 날짜
 
 날짜만 필요한 데이터는 `YYYY-MM-DD` 문자열을 사용한다.
 
