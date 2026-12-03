@@ -60,7 +60,7 @@ function getUsage(event: Event | undefined, data: AppData): Usage | undefined {
 }
 
 function validateEvent(event: Event, data: AppData): string | undefined {
-  if (!event.title.trim()) return "일정 제목을 입력해 주세요.";
+  if (!event.title.trim()) return "일정을 입력해 주세요.";
   if (!isValidDateString(event.startDate) || !isValidDateString(event.endDate)) {
     return "시작일과 종료일을 올바르게 입력해 주세요.";
   }
@@ -209,7 +209,7 @@ function applyEventChange(
   const newPerformanceOvernight = options.performanceOvernight;
   if (newPerformanceOvernight) {
     if (newPerformanceOvernight.eventId !== nextEvent?.id || !newPerformanceOvernight.used) {
-      return failure("성과제외박 연결 정보가 올바르지 않습니다.");
+      return failure("성과제외박 정보가 올바르지 않습니다.");
     }
     if (nextData.performanceOvernights.some((record) => record.id === newPerformanceOvernight.id)) {
       return failure("이미 등록된 성과제외박입니다.");

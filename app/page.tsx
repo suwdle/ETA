@@ -31,7 +31,6 @@ export default function Home() {
   return (
     <div className="space-y-8">
       <header>
-        <p className="text-xs font-semibold uppercase text-primary">DASHBOARD</p>
         <h1 className="mt-1 text-2xl font-semibold">홈</h1>
       </header>
       <DDayCard

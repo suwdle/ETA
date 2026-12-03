@@ -228,7 +228,6 @@ export default function EventsPage() {
             <CalendarDays aria-hidden="true" className="size-6" />
           </span>
           <div>
-            <p className="text-xs font-semibold uppercase text-primary">EVENTS</p>
             <h1 id="events-title" className="mt-1 text-2xl font-semibold">일정</h1>
           </div>
         </div>

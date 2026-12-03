@@ -437,7 +437,6 @@ export default function LeavePage() {
           <Umbrella aria-hidden="true" className="size-6" />
         </span>
         <div>
-          <p className="text-xs font-semibold uppercase text-primary">TIME OFF</p>
           <h1 id="leave-title" className="mt-1 text-2xl font-semibold">휴가</h1>
         </div>
       </header>

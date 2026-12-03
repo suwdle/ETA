@@ -163,7 +163,6 @@ export default function CalendarPage() {
           <CalendarDays aria-hidden="true" className="size-6" />
         </span>
         <div>
-          <p className="text-xs font-semibold uppercase text-primary">SCHEDULE</p>
           <h1 id="calendar-title" className="mt-1 text-2xl font-semibold">캘린더</h1>
         </div>
       </header>
