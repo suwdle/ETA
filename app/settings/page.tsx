@@ -190,7 +190,7 @@ export default function SettingsPage() {
           </div>
           <div className="space-y-2">
             <label htmlFor="rewardLeaveLimit" className="text-sm font-medium">
-              포상휴가 관리 한도
+              포상휴가 한도
             </label>
             <div className="flex items-center gap-3">
               <input

@@ -230,7 +230,6 @@ export default function EventsPage() {
           <div>
             <p className="text-xs font-semibold uppercase text-primary">EVENTS</p>
             <h1 id="events-title" className="mt-1 text-2xl font-semibold">일정</h1>
-            <p className="mt-1 text-sm text-muted-foreground">일반 일정, 휴가, 외박과 제안</p>
           </div>
         </div>
         <button
@@ -429,7 +428,7 @@ export default function EventsPage() {
               </label>
               {draft.usePerformanceOvernight && (
                 <p className="text-xs text-muted-foreground">
-                  다음 가능일 {nextPerformanceDate ? format(parseISO(nextPerformanceDate), "yyyy.MM.dd") : "연결된 성과제외박"}
+                  다음 주기 {nextPerformanceDate ? format(parseISO(nextPerformanceDate), "yyyy.MM.dd") : "연결된 성과제외박"}
                   {nextPerformanceDate ? ` · ${data.settings.performanceOvernightNights}박 ${data.settings.performanceOvernightDays}일` : ""}
                 </p>
               )}

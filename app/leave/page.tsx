@@ -410,7 +410,6 @@ export default function LeavePage() {
         <div>
           <p className="text-xs font-semibold uppercase text-primary">TIME OFF</p>
           <h1 id="leave-title" className="mt-1 text-2xl font-semibold">휴가</h1>
-          <p className="mt-1 text-sm text-muted-foreground">부여량과 사용량을 기록합니다.</p>
         </div>
       </header>
 
@@ -447,14 +446,14 @@ export default function LeavePage() {
               {nextOvernightDate ? (
                 <>
                   <p className="mt-1 text-sm text-muted-foreground">
-                    다음 가능일 {formatDisplayDate(nextOvernightDate)}
+                    다음 주기 {formatDisplayDate(nextOvernightDate)}
                   </p>
                   <p className="text-sm text-muted-foreground">
                     {data.settings.performanceOvernightNights}박 {data.settings.performanceOvernightDays}일 · {data.settings.performanceOvernightCycleWeeks}주 주기
                   </p>
                 </>
               ) : (
-                <p className="mt-1 text-sm text-muted-foreground">설정에서 기준일을 입력해 주세요.</p>
+                <p className="mt-1 text-sm text-muted-foreground">수료외박 시작일을 입력해주세요.</p>
               )}
             </div>
           </div>
@@ -485,7 +484,7 @@ export default function LeavePage() {
               return (
                 <li key={overnight.id} className="py-3">
                   <p className="text-sm font-medium">
-                    {overnight.used ? "사용" : "미사용"} · 가능일 {formatDisplayDate(overnight.availableFrom)}
+                    {overnight.used ? "사용" : "미사용"} · {formatDisplayDate(overnight.availableFrom)}
                   </p>
                   {linkedEvent && (
                     <p className="mt-1 text-sm text-muted-foreground">
