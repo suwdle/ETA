@@ -1,10 +1,10 @@
 export function getSupabaseConfig() {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
-  const publishableKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY?.trim();
+  const url = process.env.SUPABASE_URL?.trim();
+  const publishableKey = process.env.PUBLISHABLE_KEY?.trim();
 
   if (!url || !publishableKey) {
     throw new Error(
-      "NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY must be configured.",
+      "SUPABASE_URL and PUBLISHABLE_KEY must be configured.",
     );
   }
 
@@ -13,7 +13,7 @@ export function getSupabaseConfig() {
     projectUrl = new URL(url);
   } catch {
     throw new Error(
-      "NEXT_PUBLIC_SUPABASE_URL must be the project's API URL, not a Supabase dashboard link.",
+      "SUPABASE_URL must be the project's API URL, not a Supabase dashboard link.",
     );
   }
 
@@ -24,7 +24,7 @@ export function getSupabaseConfig() {
     projectUrl.hash
   ) {
     throw new Error(
-      "NEXT_PUBLIC_SUPABASE_URL must be the project's API URL, not a Supabase dashboard link.",
+      "SUPABASE_URL must be the project's API URL, not a Supabase dashboard link.",
     );
   }
 

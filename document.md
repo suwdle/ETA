@@ -1795,7 +1795,7 @@ main merge
 1. Supabase에서 새 프로젝트를 생성하고 강한 DB 비밀번호를 설정해 비밀 저장소에 보관한다.
 2. 프로젝트의 API 설정에서 Project URL과 publishable key를 확인한다.
 3. API URL은 `https://<project-ref>.supabase.co` 형식이어야 한다. Supabase Dashboard 화면 주소는 API URL이 아니다.
-4. 앱에는 `NEXT_PUBLIC_SUPABASE_URL` 및 `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`만 설정한다. publishable key는 사용자 데이터 권한을 부여하지 않으며, RLS가 반드시 활성화돼야 한다.
+4. 앱에는 `SUPABASE_URL` 및 `PUBLISHABLE_KEY`만 설정한다. Next.js 설정을 통해 이 값은 브라우저 번들에 포함되므로 `PUBLISHABLE_KEY`에 공개용 publishable key만 사용한다. 키 자체가 사용자 데이터 권한을 부여하지 않으며 RLS가 반드시 활성화돼야 한다.
 5. `service_role` key, DB 비밀번호, SMTP 비밀번호는 절대 `NEXT_PUBLIC_` 변수나 Git에 넣지 않는다.
 
 ## 36.3 데이터베이스 migration 적용
@@ -1819,16 +1819,16 @@ main merge
 저장소 루트의 무시 대상 파일 `.env.local`에 다음 두 변수를 설정한다. 값을 따옴표로 감싸거나 앞뒤 공백을 넣지 않는다.
 
 ```dotenv
-NEXT_PUBLIC_SUPABASE_URL=https://<project-ref>.supabase.co
-NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
+SUPABASE_URL=https://<project-ref>.supabase.co
+PUBLISHABLE_KEY=sb_publishable_...
 ```
 
-변수는 Next.js 빌드 시 브라우저 번들에 포함되므로 publishable key만 허용한다. `.env.local`은 공유하지 않는다. 설정 후 `npm run dev`에서 이메일·비밀번호 가입과 로그인을 확인한다.
+Next.js 설정을 통해 두 값이 빌드 시 브라우저 번들에 포함되므로 publishable key만 허용한다. `.env.local`은 공유하지 않는다. 설정 후 `npm run dev`에서 이메일·비밀번호 가입과 로그인을 확인한다.
 
 ## 36.6 Vercel 배포
 
 1. GitHub 저장소를 Vercel 프로젝트로 연결하고 Framework를 Next.js, Build Command를 `npm run build`로 설정한다.
-2. Preview와 Production 각각에 Supabase Project URL 및 publishable key를 입력한다. `NEXT_PUBLIC_` 변수는 빌드 시점 값이 번들에 포함되므로 환경별 값을 설정한 뒤 재배포한다.
+2. Preview와 Production 각각에 `SUPABASE_URL` 및 `PUBLISHABLE_KEY`를 입력한다. 빌드 시점 값이 브라우저 번들에 포함되므로 환경별 값을 설정한 뒤 재배포한다.
 3. Supabase 허용 Redirect URL에 Vercel Preview 주소와 최종 Production 도메인을 등록한다.
 4. PR Preview에서 회원가입, 로그인, 저장/새로고침, 로그아웃, RLS 분리를 테스트한 뒤 main에 병합한다.
 5. Production 도메인에서 새로고침 후에도 설정·일정·휴가가 유지되고, 서버 저장 오류가 화면에 노출되는지 최종 확인한다.

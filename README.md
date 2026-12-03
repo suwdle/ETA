@@ -73,11 +73,11 @@ airplanner-backup-YYYY-MM-DD.json
 
 ## 로컬 개발 환경
 
-저장소 루트의 무시 대상 파일 `.env.local`에 Supabase 프로젝트 API URL 및 publishable key를 설정한다. Dashboard URL은 API URL이 아니다. `.env.local`과 `service_role` key는 커밋하지 않는다.
+저장소 루트의 무시 대상 파일 `.env.local`에 `SUPABASE_URL` 및 `PUBLISHABLE_KEY`를 설정한다. Dashboard URL은 API URL이 아니다. Next.js 설정에서 이 값은 브라우저 번들에 포함되므로 `PUBLISHABLE_KEY`에는 공개용 publishable key만 넣는다. `.env.local`과 `service_role` key는 커밋하지 않는다.
 
 ```dotenv
-NEXT_PUBLIC_SUPABASE_URL=https://<project-ref>.supabase.co
-NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
+SUPABASE_URL=https://<project-ref>.supabase.co
+PUBLISHABLE_KEY=sb_publishable_...
 ```
 
 `supabase/migrations/`의 SQL을 Supabase 프로젝트에 적용한 뒤 실행한다.

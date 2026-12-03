@@ -1,7 +1,10 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  env: {
+    SUPABASE_URL: process.env.SUPABASE_URL ?? "",
+    PUBLISHABLE_KEY: process.env.PUBLISHABLE_KEY ?? "",
+  },
 };
 
 export default nextConfig;
