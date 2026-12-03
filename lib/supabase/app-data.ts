@@ -47,7 +47,7 @@ async function requireUserId(client: SupabaseClient): Promise<string> {
 
 export async function loadAppDataFromSupabase(
   client: SupabaseClient,
-): Promise<{ data: AppData; hasData: boolean }> {
+): Promise<AppData> {
   const userId = await requireUserId(client);
   const [settingsResult, leavesResult, rewardsResult, overnightsResult, eventsResult] =
     await Promise.all([
@@ -144,15 +144,7 @@ export async function loadAppDataFromSupabase(
     events,
   };
 
-  return {
-    data,
-    hasData:
-      Boolean(settings) ||
-      leaves.length > 0 ||
-      rewardLeaves.length > 0 ||
-      performanceOvernights.length > 0 ||
-      events.length > 0,
-  };
+  return data;
 }
 
 async function deleteRowsMissingFromSnapshot(

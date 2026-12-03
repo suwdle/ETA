@@ -11,7 +11,6 @@ import {
   type SetStateAction,
 } from "react";
 import { createDefaultAppData } from "@/data/defaults";
-import { loadLegacyAppDataForMigration } from "@/lib/storage";
 import { createClient } from "@/lib/supabase/client";
 import {
   loadAppDataFromSupabase,
@@ -25,9 +24,6 @@ interface AppDataContextValue {
   isReady: boolean;
   syncStatus: "loading" | "saved" | "saving" | "error";
   syncError: string;
-  legacyData: AppData | null;
-  importLegacyData: () => void;
-  dismissLegacyData: () => void;
   retryLoad: () => void;
   retrySave: () => void;
 }
@@ -41,7 +37,6 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
   const [syncStatus, setSyncStatus] =
     useState<AppDataContextValue["syncStatus"]>("loading");
   const [syncError, setSyncError] = useState("");
-  const [legacyData, setLegacyData] = useState<AppData | null>(null);
   const [loadAttempt, setLoadAttempt] = useState(0);
   const [saveAttempt, setSaveAttempt] = useState(0);
   const saveQueue = useRef<Promise<void>>(Promise.resolve());
@@ -54,7 +49,6 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
         currentUserId.current = null;
         setUserId(null);
         setData(createDefaultAppData());
-        setLegacyData(null);
         setIsReady(true);
         setSyncStatus("saved");
         setSyncError("");
@@ -65,7 +59,6 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
         currentUserId.current = null;
         setUserId(null);
         setData(createDefaultAppData());
-        setLegacyData(null);
         setIsReady(false);
         setSyncStatus("loading");
         setSyncError("");
@@ -94,13 +87,11 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
         return;
       }
 
-      const result = await loadAppDataFromSupabase(client);
-      const localData = result.hasData ? null : loadLegacyAppDataForMigration();
+      const loadedData = await loadAppDataFromSupabase(client);
       if (!isMounted) return;
       currentUserId.current = authData.user.id;
       setUserId(authData.user.id);
-      setData(result.data);
-      setLegacyData(localData);
+      setData(loadedData);
       setIsReady(true);
       setSyncStatus("saved");
     }).catch((error: unknown) => {
@@ -117,7 +108,7 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
   }, [loadAttempt]);
 
   useEffect(() => {
-    if (!isReady || !userId || legacyData) return;
+    if (!isReady || !userId) return;
     const client = createClient();
     const timeoutId = window.setTimeout(() => {
       setSyncStatus("saving");
@@ -140,17 +131,7 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
     }, 350);
 
     return () => window.clearTimeout(timeoutId);
-  }, [data, isReady, legacyData, saveAttempt, userId]);
-
-  function importLegacyData() {
-    if (!legacyData) return;
-    setData(legacyData);
-    setLegacyData(null);
-  }
-
-  function dismissLegacyData() {
-    setLegacyData(null);
-  }
+  }, [data, isReady, saveAttempt, userId]);
 
   function retryLoad() {
     currentUserId.current = null;
@@ -174,9 +155,6 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
         isReady,
         syncStatus,
         syncError,
-        legacyData,
-        importLegacyData,
-        dismissLegacyData,
         retryLoad,
         retrySave,
       }}
