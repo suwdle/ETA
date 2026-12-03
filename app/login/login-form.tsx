@@ -4,153 +4,184 @@ import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
+type AuthMode = "login" | "signup";
+
 export function LoginForm() {
   const router = useRouter();
+  const [mode, setMode] = useState<AuthMode>("login");
   const [email, setEmail] = useState("");
-  const [code, setCode] = useState("");
-  const [step, setStep] = useState<"email" | "code">("email");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [message, setMessage] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
 
-  async function sendCode() {
-    const normalizedEmail = email.trim().toLowerCase();
-    setIsSubmitting(true);
-    setErrorMessage("");
+  function changeMode(nextMode: AuthMode) {
+    setMode(nextMode);
     setMessage("");
-
-    try {
-      const { error } = await createClient().auth.signInWithOtp({
-        email: normalizedEmail,
-        options: { shouldCreateUser: true },
-      });
-
-      if (error) {
-        setErrorMessage(error.message);
-        return;
-      }
-
-      setEmail(normalizedEmail);
-      setStep("code");
-      setMessage("이메일로 전송된 6자리 인증 코드를 입력해 주세요.");
-    } catch (error) {
-      setErrorMessage(
-        error instanceof Error ? error.message : "인증 코드를 보내지 못했습니다.",
-      );
-    } finally {
-      setIsSubmitting(false);
-    }
+    setErrorMessage("");
+    setPassword("");
+    setConfirmPassword("");
   }
 
-  async function verifyCode(event: FormEvent<HTMLFormElement>) {
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setIsSubmitting(true);
     setErrorMessage("");
     setMessage("");
 
-    try {
-      const { error } = await createClient().auth.verifyOtp({
-        email,
-        token: code.trim(),
-        type: "email",
-      });
+    const normalizedEmail = email.trim().toLowerCase();
 
-      if (error) {
-        setErrorMessage(error.message);
-        return;
+    try {
+      const client = createClient();
+      if (mode === "signup") {
+        if (password !== confirmPassword) {
+          setErrorMessage("비밀번호가 서로 일치하지 않습니다.");
+          return;
+        }
+
+        const { data, error } = await client.auth.signUp({
+          email: normalizedEmail,
+          password,
+        });
+
+        if (error) {
+          setErrorMessage(error.message);
+          return;
+        }
+
+        if (!data.session) {
+          setMessage("가입 요청이 완료됐습니다. 이메일 확인이 필요한 설정인지 확인해 주세요.");
+          return;
+        }
+      } else {
+        const { error } = await client.auth.signInWithPassword({
+          email: normalizedEmail,
+          password,
+        });
+
+        if (error) {
+          setErrorMessage(error.message);
+          return;
+        }
       }
 
       router.replace("/");
       router.refresh();
     } catch (error) {
       setErrorMessage(
-        error instanceof Error ? error.message : "인증 코드를 확인하지 못했습니다.",
+        error instanceof Error ? error.message : "인증을 완료하지 못했습니다.",
       );
     } finally {
       setIsSubmitting(false);
     }
   }
 
-  function submitEmail(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    void sendCode();
-  }
+  const isSignup = mode === "signup";
 
   return (
     <div className="space-y-4">
-      {step === "email" ? (
-        <form className="space-y-3" onSubmit={submitEmail}>
-          <label className="block space-y-1.5 text-sm font-medium" htmlFor="login-email">
-            이메일
+      <div className="grid grid-cols-2 rounded-lg bg-muted p-1">
+        <button
+          aria-pressed={!isSignup}
+          className={`min-h-10 rounded-md px-3 text-sm font-medium ${
+            !isSignup ? "bg-background text-foreground shadow-sm" : "text-muted-foreground"
+          }`}
+          onClick={() => changeMode("login")}
+          type="button"
+        >
+          로그인
+        </button>
+        <button
+          aria-pressed={isSignup}
+          className={`min-h-10 rounded-md px-3 text-sm font-medium ${
+            isSignup ? "bg-background text-foreground shadow-sm" : "text-muted-foreground"
+          }`}
+          onClick={() => changeMode("signup")}
+          type="button"
+        >
+          회원가입
+        </button>
+      </div>
+
+      <form className="space-y-3" onSubmit={submit}>
+        <label className="block space-y-1.5 text-sm font-medium" htmlFor="login-email">
+          이메일
+          <input
+            autoComplete="email"
+            className="min-h-11 w-full rounded-lg border border-input bg-background px-3 font-normal outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+            id="login-email"
+            onChange={(event) => setEmail(event.target.value)}
+            required
+            type="email"
+            value={email}
+          />
+        </label>
+
+        <label className="block space-y-1.5 text-sm font-medium" htmlFor="login-password">
+          비밀번호
+          <input
+            autoComplete={isSignup ? "new-password" : "current-password"}
+            className="min-h-11 w-full rounded-lg border border-input bg-background px-3 font-normal outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+            id="login-password"
+            minLength={8}
+            onChange={(event) => setPassword(event.target.value)}
+            required
+            type="password"
+            value={password}
+          />
+        </label>
+
+        {isSignup && (
+          <label
+            className="block space-y-1.5 text-sm font-medium"
+            htmlFor="confirm-password"
+          >
+            비밀번호 확인
             <input
-              autoComplete="email"
+              autoComplete="new-password"
               className="min-h-11 w-full rounded-lg border border-input bg-background px-3 font-normal outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
-              id="login-email"
-              onChange={(event) => setEmail(event.target.value)}
+              id="confirm-password"
+              minLength={8}
+              onChange={(event) => setConfirmPassword(event.target.value)}
               required
-              type="email"
-              value={email}
+              type="password"
+              value={confirmPassword}
             />
           </label>
-          <button
-            className="min-h-11 w-full rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-primary/85 disabled:cursor-not-allowed disabled:opacity-60"
-            disabled={isSubmitting}
-            type="submit"
-          >
-            {isSubmitting ? "전송 중..." : "인증 코드 받기"}
-          </button>
-        </form>
-      ) : (
-        <form className="space-y-3" onSubmit={verifyCode}>
-          <p className="text-sm text-muted-foreground">{email}</p>
-          <label className="block space-y-1.5 text-sm font-medium" htmlFor="login-code">
-            인증 코드
-            <input
-              autoComplete="one-time-code"
-              className="min-h-11 w-full rounded-lg border border-input bg-background px-3 text-center text-lg tracking-[0.3em] outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
-              id="login-code"
-              inputMode="numeric"
-              maxLength={6}
-              onChange={(event) => setCode(event.target.value.replace(/\D/g, ""))}
-              pattern="[0-9]{6}"
-              required
-              value={code}
-            />
-          </label>
-          <button
-            className="min-h-11 w-full rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-primary/85 disabled:cursor-not-allowed disabled:opacity-60"
-            disabled={isSubmitting}
-            type="submit"
-          >
-            {isSubmitting ? "확인 중..." : "로그인"}
-          </button>
-          <div className="flex items-center justify-between text-sm">
-            <button
-              className="text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
-              disabled={isSubmitting}
-              onClick={() => {
-                setStep("email");
-                setCode("");
-                setMessage("");
-                setErrorMessage("");
-              }}
-              type="button"
-            >
-              이메일 변경
-            </button>
-            <button
-              className="text-primary underline-offset-4 hover:underline disabled:opacity-60"
-              disabled={isSubmitting}
-              onClick={() => void sendCode()}
-              type="button"
-            >
-              코드 다시 받기
-            </button>
-          </div>
-        </form>
+        )}
+
+        {isSignup && (
+          <p className="text-xs leading-5 text-muted-foreground">
+            비밀번호는 8자 이상으로 설정해 주세요. 현재는 비밀번호 재설정을 지원하지 않습니다.
+          </p>
+        )}
+
+        <button
+          className="min-h-11 w-full rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-primary/85 disabled:cursor-not-allowed disabled:opacity-60"
+          disabled={isSubmitting}
+          type="submit"
+        >
+          {isSubmitting
+            ? isSignup
+              ? "가입 중..."
+              : "로그인 중..."
+            : isSignup
+              ? "회원가입"
+              : "로그인"}
+        </button>
+      </form>
+
+      {message && (
+        <p aria-live="polite" className="text-sm text-muted-foreground">
+          {message}
+        </p>
       )}
-      {message && <p aria-live="polite" className="text-sm text-muted-foreground">{message}</p>}
-      {errorMessage && <p aria-live="polite" className="text-sm text-destructive">{errorMessage}</p>}
+      {errorMessage && (
+        <p aria-live="polite" className="text-sm text-destructive">
+          {errorMessage}
+        </p>
+      )}
     </div>
   );
 }

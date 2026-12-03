@@ -7,7 +7,7 @@ export default function LoginPage() {
         <p className="text-xs font-semibold uppercase text-primary">ACCOUNT</p>
         <h1 className="text-2xl font-semibold">로그인</h1>
         <p className="text-sm leading-6 text-muted-foreground">
-          이메일로 전송된 일회용 인증 코드로 로그인하세요. 처음 로그인하면 계정이 만들어집니다.
+          이메일과 비밀번호로 로그인하거나 새 계정을 만들 수 있습니다.
         </p>
       </header>
       <LoginForm />

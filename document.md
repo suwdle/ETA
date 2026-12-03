@@ -20,7 +20,7 @@
 * 다른 사람이 제안한 일정 관리
 * 일정 상태 관리
 * 모든 주요 군 관련 수치를 **자동 계산하면서도 사용자가 직접 변경 가능**
-* 이메일 OTP 로그인과 사용자별 서버 저장으로 여러 기기에서 같은 데이터를 사용
+* 이메일·비밀번호 로그인과 사용자별 서버 저장으로 여러 기기에서 같은 데이터를 사용
 
 ---
 
@@ -38,7 +38,7 @@
 
 ### 2.2 개인용 계정
 
-각 사용자는 이메일 OTP로 로그인하고 자신의 일정 데이터를 관리한다.
+각 사용자는 이메일과 비밀번호로 로그인하고 자신의 일정 데이터를 관리한다.
 
 * 계정별 데이터를 Supabase Row Level Security(RLS)로 분리
 * 친구 시스템 없이 일정 제안 시 이름을 직접 입력하여 구분
@@ -1783,7 +1783,7 @@ main merge
 
 ## 36.1 구성 요소와 사전 준비
 
-* Supabase 프로젝트: OTP 인증, PostgreSQL, RLS
+* Supabase 프로젝트: 이메일·비밀번호 인증, PostgreSQL, RLS
 * GitHub: 소스 및 SQL migration 관리
 * Vercel: Next.js 앱 빌드와 배포
 * 운영 담당자: Supabase/Vercel 프로젝트 접근 권한, 서비스 이메일 발신 설정
@@ -1806,12 +1806,13 @@ main merge
 4. 다섯 테이블 모두 RLS가 켜져 있고, `authenticated` 사용자만 필요한 CRUD 권한을 가지며, 행 정책이 `auth.uid()`에 연결되는지 확인한다.
 5. 다음 migration부터는 이미 적용된 migration을 수정하지 말고 새 timestamp migration을 추가한다. 운영 DB에는 백업과 staging 검증 후 적용한다.
 
-## 36.4 OTP 이메일 인증 설정
+## 36.4 이메일·비밀번호 인증 설정
 
-1. Authentication의 Email provider를 활성화하고 이메일 OTP 템플릿이 6자리 토큰(`{{ .Token }}`)을 발송하는지 확인한다. 링크 로그인 템플릿과 혼동하지 않는다.
-2. 개발/Preview/Production의 Site URL과 허용 Redirect URL을 실제 주소에 맞게 설정한다.
-3. 배포 전 테스트 계정으로 메일 수신, 만료/재사용 코드 거부, 로그인 유지, 로그아웃, 인증되지 않은 화면 접근 차단을 확인한다.
-4. 현재 앱은 첫 OTP 로그인 시 계정 생성을 허용한다. 공개 운영 여부와 가입 제한·이메일 발송 한도·커스텀 SMTP 필요성을 확인한다.
+1. Authentication의 Email provider를 활성화한다.
+2. SMTP 없이 가입하려면 Email provider에서 이메일 확인(Confirm email)을 비활성화한다. 이 설정에서는 이메일 소유 여부를 확인하지 않으며, 비밀번호 재설정 메일도 사용할 수 없다.
+3. Custom SMTP를 설정하지 않은 상태로 새 계정 가입과 재로그인을 확인한다.
+4. 공개 서비스에서는 이메일 확인을 끄는 대신 가입 제한과 계정 복구 방법을 검토한다. 현재 앱에는 비밀번호 재설정 기능이 없다.
+5. 기존 OTP 계정에는 비밀번호가 자동으로 설정되지 않는다. 계정에 데이터가 있으면 새 계정을 만들기 전에 기존 계정 전환/데이터 이전을 처리한다.
 
 ## 36.5 로컬 개발 환경
 
@@ -1822,14 +1823,14 @@ NEXT_PUBLIC_SUPABASE_URL=https://<project-ref>.supabase.co
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
 ```
 
-변수는 Next.js 빌드 시 브라우저 번들에 포함되므로 publishable key만 허용한다. `.env.local`은 공유하지 않는다. 설정 후 `npm run dev`에서 OTP 로그인을 확인한다.
+변수는 Next.js 빌드 시 브라우저 번들에 포함되므로 publishable key만 허용한다. `.env.local`은 공유하지 않는다. 설정 후 `npm run dev`에서 이메일·비밀번호 가입과 로그인을 확인한다.
 
 ## 36.6 Vercel 배포
 
 1. GitHub 저장소를 Vercel 프로젝트로 연결하고 Framework를 Next.js, Build Command를 `npm run build`로 설정한다.
 2. Preview와 Production 각각에 Supabase Project URL 및 publishable key를 입력한다. `NEXT_PUBLIC_` 변수는 빌드 시점 값이 번들에 포함되므로 환경별 값을 설정한 뒤 재배포한다.
 3. Supabase 허용 Redirect URL에 Vercel Preview 주소와 최종 Production 도메인을 등록한다.
-4. PR Preview에서 OTP 로그인, 저장/새로고침, 로그아웃, RLS 분리를 테스트한 뒤 main에 병합한다.
+4. PR Preview에서 회원가입, 로그인, 저장/새로고침, 로그아웃, RLS 분리를 테스트한 뒤 main에 병합한다.
 5. Production 도메인에서 새로고침 후에도 설정·일정·휴가가 유지되고, 서버 저장 오류가 화면에 노출되는지 최종 확인한다.
 
 ## 36.7 운영 확인 및 복구

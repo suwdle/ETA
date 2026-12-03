@@ -61,7 +61,7 @@ Browser ── Auth session ── Supabase Auth
    └────── User data ───── Supabase PostgreSQL + RLS
 ```
 
-이메일 OTP 로그인 후 Supabase에 사용자별 데이터를 저장한다. 테이블은 RLS로 보호하며 브라우저에는 publishable key만 사용한다. 이전 브라우저 데이터는 로그인 후 선택해 계정으로 가져올 수 있다.
+이메일과 비밀번호로 로그인한 뒤 Supabase에 사용자별 데이터를 저장한다. 테이블은 RLS로 보호하며 브라우저에는 publishable key만 사용한다. 이전 브라우저 데이터는 로그인 후 선택해 계정으로 가져올 수 있다. 이메일 확인을 끄면 SMTP 없이 가입할 수 있지만 이메일 소유 여부는 확인되지 않으며, 현재 비밀번호 재설정은 제공하지 않는다.
 
 설정 화면에서 데이터 백업을 JSON으로 내보내고 복원할 수 있다.
 
@@ -87,7 +87,7 @@ npm install
 npm run dev
 ```
 
-프로젝트 생성, 인증 설정, migration 및 Vercel 배포 절차는 [서버 구축 및 배포 프로세스](./document.md#36-서버-구축-및-배포-프로세스)를 참고한다.
+프로젝트 생성, 인증 설정, migration 및 Vercel 배포 절차는 [서버 구축 및 배포 프로세스](./document.md#36-서버-구축-및-배포-프로세스)를 참고한다. SMTP 없이 개발하려면 Supabase Email provider에서 이메일 확인을 비활성화한다.
 
 ---
 

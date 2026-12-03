@@ -81,7 +81,9 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
     const client = createClient();
 
     void client.auth.getUser().then(async ({ data: authData, error: authError }) => {
-      if (authError) throw authError;
+      if (authError && authError.name !== "AuthSessionMissingError") {
+        throw authError;
+      }
       if (!authData.user) {
         if (isMounted) {
           currentUserId.current = null;
