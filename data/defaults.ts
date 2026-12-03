@@ -1,10 +1,11 @@
 import type { AppData, UserSettings } from "@/types";
 
+export const REWARD_LEAVE_MAX_DAYS = 18;
+
 export const DEFAULT_SETTINGS: UserSettings = {
   serviceStartDate: "",
   dischargeDate: "",
   regularLeaveDays: 28,
-  rewardLeaveLimit: 18,
   performanceOvernightCycleWeeks: 6,
   performanceOvernightNights: 2,
   performanceOvernightDays: 3,

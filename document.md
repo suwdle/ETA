@@ -70,7 +70,6 @@
 같은 방식으로 다음 항목도 수정 가능해야 한다.
 
 * 정기휴가 총일수
-* 포상휴가 최대/관리 한도
 * 성과제외박 주기
 * 성과제외박 기간
 * 성과제외박 기준일
@@ -457,23 +456,13 @@ interface Event {
 
 # 11. 포상휴가
 
-## 11.1 기본값
-
-포상휴가 관리 한도의 기본값:
-
-```text
-18일
-```
-
-단, 이것 역시 고정값이 아니다.
-
----
-
-## 11.2 포상휴가는 개별 지급 기록으로 관리
+## 11.1 포상휴가는 개별 지급 기록으로 관리
 
 포상휴가는 하나의 숫자만 저장하지 않는다.
 
 각 포상을 별도로 기록한다.
+
+사용자별 포상휴가 총 부여일수는 18일을 넘을 수 없다. 개별 포상 추가/수정 시 합계를 검증하고 DB에서도 동시 저장이나 직접 요청으로 상한을 초과하지 않도록 한다. 이미 저장된 기록이 18일을 넘는 경우 자동으로 줄이거나 삭제하지 않는다. 기존 초과 기록은 유지하되, 추가 지급은 상한 아래로 조정되기 전까지 제한한다.
 
 예:
 
@@ -505,7 +494,7 @@ interface RewardLeave {
 
 ---
 
-## 11.3 포상휴가 추가
+## 11.2 포상휴가 추가
 
 ```text
 + 포상휴가 추가
@@ -527,7 +516,7 @@ interface RewardLeave {
 
 ---
 
-## 11.4 포상휴가 사용
+## 11.3 포상휴가 사용
 
 일정 추가 시:
 
@@ -543,21 +532,6 @@ interface RewardLeave {
 ```
 
 사용한 만큼 해당 포상의 잔여량이 감소한다.
-
----
-
-## 11.5 포상휴가 최대 관리값
-
-설정에서 다음 값을 수정할 수 있다.
-
-```text
-포상휴가 관리 한도
-[18] 일
-```
-
-주의:
-
-이 값은 앱에서 사용하는 **관리용 기준값**이며, 실제 군 행정상의 법적/행정적 한도를 앱이 보증하는 것으로 해석하지 않는다.
 
 ---
 
@@ -938,8 +912,6 @@ interface UserSettings {
 
   regularLeaveDays: number;
 
-  rewardLeaveLimit: number;
-
   performanceOvernightCycleWeeks: number;
   performanceOvernightNights: number;
   performanceOvernightDays: number;
@@ -1182,7 +1154,7 @@ usedDays >= 0
 총 부여일수
 
 [포상휴가]
-관리 한도
+개별 지급 내역 및 잔여 일수 (총 부여 18일 이내)
 
 [성과제외박]
 주기
@@ -1200,8 +1172,6 @@ usedDays >= 0
 ```ts
 {
   regularLeaveDays: 28,
-
-  rewardLeaveLimit: 18,
 
   performanceOvernightCycleWeeks: 6,
 
@@ -1623,8 +1593,7 @@ main merge
 
 ### 포상휴가
 
-* [ ] 기본 관리값 18일
-* [ ] 관리값 수정 가능
+* [ ] 총 부여량 18일 상한
 * [ ] 개별 포상 등록
 * [ ] 포상별 일수 관리
 * [ ] 포상휴가 사용
@@ -1750,6 +1719,8 @@ main merge
 3. Table Editor/API Docs에서 `user_settings`, `leaves`, `reward_leaves`, `performance_overnights`, `events` 테이블과 인덱스가 생성됐는지 확인한다.
 4. 다섯 테이블 모두 RLS가 켜져 있고, `authenticated` 사용자만 필요한 CRUD 권한을 가지며, 행 정책이 `auth.uid()`에 연결되는지 확인한다.
 5. 다음 migration부터는 이미 적용된 migration을 수정하지 말고 새 timestamp migration을 추가한다. 운영 DB에는 백업과 staging 검증 후 적용한다.
+
+기존 프로젝트에는 `20261203143000_remove_reward_leave_limit.sql`도 새 migration으로 적용해야 한다. 이 migration은 사용자가 입력하던 관리 한도 컬럼을 제거하고 DB의 총 18일 상한을 활성화한다. 기존에 18일을 초과한 포상 기록은 자동 변경하지 않으므로, 배포 전후에 확인하고 필요하면 기록을 줄인다.
 
 ## 35.4 이메일·비밀번호 인증 설정
 

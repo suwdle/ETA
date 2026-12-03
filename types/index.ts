@@ -2,7 +2,6 @@ export interface UserSettings {
   serviceStartDate?: string;
   dischargeDate: string;
   regularLeaveDays: number;
-  rewardLeaveLimit: number;
   performanceOvernightCycleWeeks: number;
   performanceOvernightNights: number;
   performanceOvernightDays: number;

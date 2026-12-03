@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { addDays, format, parseISO } from "date-fns";
 import { BedDouble, Gift, Pencil, Plus, Trash2, Umbrella, X } from "lucide-react";
+import { REWARD_LEAVE_MAX_DAYS } from "@/data/defaults";
 import { useAppData } from "@/hooks/use-app-data";
 import {
   calculateNextPerformanceOvernight,
@@ -86,6 +87,17 @@ export default function LeavePage() {
     data.regularLeaveUsedDays,
   );
   const rewardRemaining = calculateRewardLeaveRemaining(data.rewardLeaves);
+  const rewardGrantedTotal = data.rewardLeaves.reduce(
+    (total, leave) => total + leave.grantedDays,
+    0,
+  );
+  const otherRewardGrantedTotal = data.rewardLeaves
+    .filter((leave) => leave.id !== editingRewardId)
+    .reduce((total, leave) => total + leave.grantedDays, 0);
+  const rewardGrantCapacity = Math.max(
+    0,
+    REWARD_LEAVE_MAX_DAYS - otherRewardGrantedTotal,
+  );
   const otherLeaves = data.leaves.filter((leave) => leave.category === "OTHER");
   const otherRemaining = otherLeaves.reduce(
     (total, leave) =>
@@ -184,6 +196,11 @@ export default function LeavePage() {
           .filter((event) => event.type === "LEAVE" && event.status !== "REJECTED" && event.rewardLeaveId === editingRewardId)
           .reduce((total, event) => total + (event.leaveDays ?? 0), 0)
       : 0;
+    const totalGrantedAfterSave =
+      otherRewardGrantedTotal + (grantedDays ?? 0);
+    const increasesBeyondLimit =
+      totalGrantedAfterSave > REWARD_LEAVE_MAX_DAYS &&
+      totalGrantedAfterSave > rewardGrantedTotal;
     if (
       !rewardDraft.name.trim() ||
       grantedDays === undefined ||
@@ -191,9 +208,14 @@ export default function LeavePage() {
       usedDays > grantedDays ||
       usedDays < linkedUsage ||
       grantedDays < linkedUsage ||
-      !rewardDraft.grantedAt
+      !rewardDraft.grantedAt ||
+      increasesBeyondLimit
     ) {
-      setRewardError("포상명과 부여일을 입력하고, 사용일수는 부여일수를 넘지 않게 해 주세요.");
+      setRewardError(
+        increasesBeyondLimit
+          ? `포상휴가의 총 부여일수는 ${REWARD_LEAVE_MAX_DAYS}일을 넘을 수 없습니다.`
+          : "포상명과 부여일을 입력하고, 사용일수는 부여일수를 넘지 않게 해 주세요.",
+      );
       return;
     }
 
@@ -317,6 +339,7 @@ export default function LeavePage() {
     onSubmit: (event: FormEvent<HTMLFormElement>) => void,
     onCancel: () => void,
     submitLabel: string,
+    maxGrantedDays?: number,
   ) {
     return (
       <form onSubmit={onSubmit} className="mt-4 space-y-4 rounded-md border border-border p-4">
@@ -337,12 +360,18 @@ export default function LeavePage() {
               required
               type="number"
               min="0"
+              max={maxGrantedDays}
               step="0.5"
               value={draft.grantedDays}
               disabled={!isReady}
               onChange={(event) => setDraft({ ...draft, grantedDays: event.target.value })}
               className={inputClassName}
             />
+            {maxGrantedDays !== undefined && (
+              <span className="text-xs font-normal text-muted-foreground">
+                추가 가능한 부여량: {formatDays(maxGrantedDays)}
+              </span>
+            )}
           </label>
           <label className="space-y-2 text-sm font-medium">
             사용일수
@@ -544,8 +573,14 @@ export default function LeavePage() {
               <div>
                 <h2 id="reward-title" className="font-semibold">포상휴가 상세</h2>
                 <p className="text-sm text-muted-foreground">
-                  총 잔여 {formatDays(rewardRemaining)} · 관리 한도 {formatDays(data.settings.rewardLeaveLimit)}
+                  총 부여 {formatDays(rewardGrantedTotal)} / {formatDays(REWARD_LEAVE_MAX_DAYS)}
+                  {" · "}잔여 {formatDays(rewardRemaining)}
                 </p>
+                {rewardGrantedTotal > REWARD_LEAVE_MAX_DAYS && (
+                  <p className="text-xs text-destructive" role="alert">
+                    기록된 총 부여량이 18일 상한을 초과합니다. 기존 포상 기록을 확인해 주세요.
+                  </p>
+                )}
               </div>
             </div>
             <button
@@ -566,6 +601,7 @@ export default function LeavePage() {
             saveReward,
             cancelRewardEdit,
             editingRewardId ? "수정 저장" : "포상 저장",
+            rewardGrantCapacity,
           )}
           <ul className="mt-4 divide-y divide-border">
             {data.rewardLeaves.map((leave) => (
