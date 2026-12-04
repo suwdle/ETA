@@ -19,6 +19,7 @@ import { ko } from "date-fns/locale";
 import {
   BedDouble,
   CalendarDays,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Clock3,
@@ -103,6 +104,8 @@ export default function CalendarPage() {
   const { data, isReady } = useAppData();
   const [displayedMonth, setDisplayedMonth] = useState(() => startOfMonth(new Date()));
   const [selectedDate, setSelectedDate] = useState(() => startOfDay(new Date()));
+  const [isCalendarExpanded, setIsCalendarExpanded] = useState(true);
+  const [isSelectedDateExpanded, setIsSelectedDateExpanded] = useState(true);
   const today = startOfDay(new Date());
 
   const gridStart = startOfWeek(startOfMonth(displayedMonth), { weekStartsOn: 0 });
@@ -167,7 +170,7 @@ export default function CalendarPage() {
         </div>
       </header>
 
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-1">
           <button
             type="button"
@@ -191,20 +194,40 @@ export default function CalendarPage() {
             <ChevronRight aria-hidden="true" className="size-5" />
           </button>
         </div>
-        <button
-          type="button"
-          onClick={() => {
-            const currentDate = startOfDay(new Date());
-            setDisplayedMonth(startOfMonth(currentDate));
-            setSelectedDate(currentDate);
-          }}
-          className="min-h-10 rounded-md border border-border px-3 text-sm font-medium hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
-        >
-          오늘
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            aria-expanded={isCalendarExpanded}
+            aria-controls="calendar-grid"
+            onClick={() => setIsCalendarExpanded((expanded) => !expanded)}
+            className="inline-flex min-h-10 items-center gap-1 rounded-md border border-border px-3 text-sm font-medium hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
+          >
+            <ChevronDown
+              aria-hidden="true"
+              className={`size-4 transition-transform ${isCalendarExpanded ? "rotate-180" : ""}`}
+            />
+            {isCalendarExpanded ? "달력 숨기기" : "달력 펼치기"}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              const currentDate = startOfDay(new Date());
+              setDisplayedMonth(startOfMonth(currentDate));
+              setSelectedDate(currentDate);
+            }}
+            className="min-h-10 rounded-md border border-border px-3 text-sm font-medium hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
+          >
+            오늘
+          </button>
+        </div>
       </div>
 
-      <div role="grid" aria-label={`${format(displayedMonth, "yyyy년 M월", { locale: ko })} 일정`}>
+      <div
+        id="calendar-grid"
+        role="grid"
+        aria-label={`${format(displayedMonth, "yyyy년 M월", { locale: ko })} 일정`}
+        hidden={!isCalendarExpanded}
+      >
         <div role="row" className="grid grid-cols-7 border-b border-border pb-2 text-center text-xs font-medium text-muted-foreground">
           {weekdays.map((weekday) => (
             <div key={weekday} role="columnheader" className="py-1">{weekday}</div>
@@ -281,66 +304,83 @@ export default function CalendarPage() {
       </div>
 
       <section aria-labelledby="selected-date-title" aria-busy={!isReady} className="border-t border-border pt-4">
-        <div className="flex items-baseline justify-between gap-3">
+        <div className="flex items-center justify-between gap-3">
           <h2 id="selected-date-title" className="text-lg font-semibold">
             {format(selectedDate, "M월 d일 (EEEE)", { locale: ko })}
           </h2>
-          {isSameDay(selectedDate, today) && (
-            <span className="text-xs font-medium text-primary">오늘</span>
-          )}
+          <div className="flex items-center gap-3">
+            {isSameDay(selectedDate, today) && (
+              <span className="text-xs font-medium text-primary">오늘</span>
+            )}
+            <button
+              type="button"
+              aria-expanded={isSelectedDateExpanded}
+              aria-controls="selected-date-content"
+              onClick={() => setIsSelectedDateExpanded((expanded) => !expanded)}
+              className="inline-flex min-h-10 items-center gap-1 rounded-md px-2 text-sm font-medium text-muted-foreground hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
+            >
+              <ChevronDown
+                aria-hidden="true"
+                className={`size-4 transition-transform ${isSelectedDateExpanded ? "rotate-180" : ""}`}
+              />
+              {isSelectedDateExpanded ? "숨기기" : "펼치기"}
+            </button>
+          </div>
         </div>
 
-        {hasPerformanceOvernight && (
-          <div className="mt-3 flex items-center gap-2 rounded-md bg-accent px-3 py-2 text-sm text-accent-foreground">
-            <BedDouble aria-hidden="true" className="size-4 shrink-0" />
-            <span>성과제외박 주기상 가능일</span>
-          </div>
-        )}
+        <div id="selected-date-content" hidden={!isSelectedDateExpanded}>
+          {hasPerformanceOvernight && (
+            <div className="mt-3 flex items-center gap-2 rounded-md bg-accent px-3 py-2 text-sm text-accent-foreground">
+              <BedDouble aria-hidden="true" className="size-4 shrink-0" />
+              <span>성과제외박 주기상 가능일</span>
+            </div>
+          )}
 
-        {!isReady ? (
-          <p className="py-5 text-center text-sm text-muted-foreground">일정을 불러오는 중입니다.</p>
-        ) : selectedDateEvents.length === 0 ? (
-          <div className="flex flex-col items-center gap-3 py-5 text-center">
-            <p className="text-sm text-muted-foreground">등록된 일정이 없습니다.</p>
-            <Link
-              href="/events"
-              className="inline-flex min-h-10 items-center gap-2 rounded-md border border-border px-3 text-sm font-medium hover:bg-muted"
-            >
-              <Plus aria-hidden="true" className="size-4" /> 일정 추가
-            </Link>
-          </div>
-        ) : (
-          <ul className="mt-2 divide-y divide-border">
-            {selectedDateEvents.map((event) => {
-              const kind = getEventKind(event);
-              const Icon = getEventIcon(kind);
-              const tone = getEventTone(kind);
-              const dateRange = event.startDate === event.endDate
-                ? formatDisplayDate(event.startDate)
-                : `${formatDisplayDate(event.startDate)} ~ ${formatDisplayDate(event.endDate)}`;
-              return (
-                <li key={event.id} className="flex items-start gap-3 py-3">
-                  <span className={`grid size-9 shrink-0 place-items-center rounded-md ${tone.background} ${tone.text}`}>
-                    <Icon aria-hidden="true" className="size-4" />
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                      <h3 className="break-words text-sm font-medium">{event.title || getEventTypeLabel(event)}</h3>
-                      <span className="text-xs text-muted-foreground">{getEventStatusLabel(event.status)}</span>
+          {!isReady ? (
+            <p className="py-5 text-center text-sm text-muted-foreground">일정을 불러오는 중입니다.</p>
+          ) : selectedDateEvents.length === 0 ? (
+            <div className="flex flex-col items-center gap-3 py-5 text-center">
+              <p className="text-sm text-muted-foreground">등록된 일정이 없습니다.</p>
+              <Link
+                href="/events"
+                className="inline-flex min-h-10 items-center gap-2 rounded-md border border-border px-3 text-sm font-medium hover:bg-muted"
+              >
+                <Plus aria-hidden="true" className="size-4" /> 일정 추가
+              </Link>
+            </div>
+          ) : (
+            <ul className="mt-2 divide-y divide-border">
+              {selectedDateEvents.map((event) => {
+                const kind = getEventKind(event);
+                const Icon = getEventIcon(kind);
+                const tone = getEventTone(kind);
+                const dateRange = event.startDate === event.endDate
+                  ? formatDisplayDate(event.startDate)
+                  : `${formatDisplayDate(event.startDate)} ~ ${formatDisplayDate(event.endDate)}`;
+                return (
+                  <li key={event.id} className="flex items-start gap-3 py-3">
+                    <span className={`grid size-9 shrink-0 place-items-center rounded-md ${tone.background} ${tone.text}`}>
+                      <Icon aria-hidden="true" className="size-4" />
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                        <h3 className="break-words text-sm font-medium">{event.title || getEventTypeLabel(event)}</h3>
+                        <span className="text-xs text-muted-foreground">{getEventStatusLabel(event.status)}</span>
+                      </div>
+                      <p className="mt-1 flex items-center gap-1 text-xs text-muted-foreground">
+                        <Clock3 aria-hidden="true" className="size-3 shrink-0" />
+                        {getEventTypeLabel(event)} · {dateRange}
+                      </p>
+                      {event.description && (
+                        <p className="mt-1 whitespace-pre-wrap break-words text-sm text-muted-foreground">{event.description}</p>
+                      )}
                     </div>
-                    <p className="mt-1 flex items-center gap-1 text-xs text-muted-foreground">
-                      <Clock3 aria-hidden="true" className="size-3 shrink-0" />
-                      {getEventTypeLabel(event)} · {dateRange}
-                    </p>
-                    {event.description && (
-                      <p className="mt-1 whitespace-pre-wrap break-words text-sm text-muted-foreground">{event.description}</p>
-                    )}
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
-        )}
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </div>
       </section>
     </section>
   );

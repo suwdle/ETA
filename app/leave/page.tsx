@@ -2,7 +2,16 @@
 
 import { useState, type FormEvent } from "react";
 import { addDays, format, parseISO } from "date-fns";
-import { BedDouble, Gift, Pencil, Plus, Trash2, Umbrella, X } from "lucide-react";
+import {
+  BedDouble,
+  ChevronDown,
+  Gift,
+  Pencil,
+  Plus,
+  Trash2,
+  Umbrella,
+  X,
+} from "lucide-react";
 import { REWARD_LEAVE_MAX_DAYS } from "@/data/defaults";
 import { useAppData } from "@/hooks/use-app-data";
 import {
@@ -20,6 +29,8 @@ type LeaveDraft = {
   grantedAt: string;
   memo: string;
 };
+
+type LeaveSection = "overnight" | "regular" | "reward" | "other";
 
 const inputClassName =
   "h-11 w-full rounded-md border border-input bg-background px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60";
@@ -75,6 +86,12 @@ export default function LeavePage() {
   const [otherError, setOtherError] = useState("");
   const [editingOtherId, setEditingOtherId] = useState<string | null>(null);
   const [isAddingOther, setIsAddingOther] = useState(false);
+  const [expandedSections, setExpandedSections] = useState<Record<LeaveSection, boolean>>({
+    overnight: true,
+    regular: true,
+    reward: true,
+    other: true,
+  });
 
   const regularUsageValue = regularUsageInput ?? String(data.regularLeaveUsedDays);
   const nextOvernightDate = calculateNextPerformanceOvernight(
@@ -115,6 +132,17 @@ export default function LeavePage() {
             data.leaves.some((leave) => leave.id === event.leaveId && leave.category === "REGULAR"))),
     )
     .reduce((total, event) => total + (event.leaveDays ?? 0), 0);
+
+  function toggleSection(section: LeaveSection) {
+    setExpandedSections((current) => ({
+      ...current,
+      [section]: !current[section],
+    }));
+  }
+
+  function expandSection(section: LeaveSection) {
+    setExpandedSections((current) => ({ ...current, [section]: true }));
+  }
 
   function saveRegularUsage(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -295,6 +323,7 @@ export default function LeavePage() {
   }
 
   function editReward(leave: RewardLeave) {
+    expandSection("reward");
     setRewardDraft(draftFromLeave(leave));
     setEditingRewardId(leave.id);
     setIsAddingReward(true);
@@ -302,6 +331,7 @@ export default function LeavePage() {
   }
 
   function editOther(leave: Leave) {
+    expandSection("other");
     setOtherDraft(draftFromLeave(leave));
     setEditingOtherId(leave.id);
     setIsAddingOther(true);
@@ -467,102 +497,136 @@ export default function LeavePage() {
 
       <div className="space-y-6">
         <section aria-labelledby="overnight-title" className="border-t border-border pt-5">
-          <div className="flex items-center gap-3">
-            <BedDouble aria-hidden="true" className="size-5 text-primary" />
-            <div>
-              <h2 id="overnight-title" className="font-semibold">성과제외박</h2>
-              {nextOvernightDate ? (
-                <>
-                  <p className="mt-1 text-sm text-muted-foreground">
-                    다음 주기 {formatDisplayDate(nextOvernightDate)}
-                  </p>
-                  <p className="text-sm text-muted-foreground">
-                    {data.settings.performanceOvernightNights}박 {data.settings.performanceOvernightDays}일 · {data.settings.performanceOvernightCycleWeeks}주 주기
-                  </p>
-                </>
-              ) : (
-                <p className="mt-1 text-sm text-muted-foreground">수료외박 시작일을 입력해주세요.</p>
-              )}
-            </div>
-          </div>
-          <form onSubmit={savePerformanceOvernight} className="mt-4 flex flex-wrap items-end gap-3">
-            <label htmlFor="overnightStartDate" className="min-w-40 flex-1 space-y-2 text-sm font-medium">
-              일정 시작일
-              <input
-                id="overnightStartDate"
-                type="date"
-                value={overnightDateValue}
-                disabled={!isReady}
-                onChange={(event) => setOvernightDateInput(event.target.value)}
-                className={inputClassName}
-              />
-            </label>
-            <button
-              type="submit"
-              disabled={!isReady}
-              className="min-h-11 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-60"
-            >
-              일정 등록 및 사용 처리
-            </button>
-          </form>
-          {overnightError && <p role="alert" className="mt-2 text-sm text-destructive">{overnightError}</p>}
-          <ul className="mt-4 divide-y divide-border">
-            {data.performanceOvernights.map((overnight) => {
-              const linkedEvent = data.events.find((event) => event.id === overnight.eventId);
-              return (
-                <li key={overnight.id} className="py-3">
-                  <p className="text-sm font-medium">
-                    {overnight.used ? "사용" : "미사용"} · {formatDisplayDate(overnight.availableFrom)}
-                  </p>
-                  {linkedEvent && (
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <BedDouble aria-hidden="true" className="size-5 text-primary" />
+              <div>
+                <h2 id="overnight-title" className="font-semibold">성과제외박</h2>
+                {nextOvernightDate ? (
+                  <>
                     <p className="mt-1 text-sm text-muted-foreground">
-                      일정 연결 · {linkedEvent.title} ({formatDisplayDate(linkedEvent.startDate)}–{formatDisplayDate(linkedEvent.endDate)})
+                      다음 주기 {formatDisplayDate(nextOvernightDate)}
                     </p>
-                  )}
-                  {overnight.memo && <p className="mt-1 text-sm text-muted-foreground">{overnight.memo}</p>}
-                </li>
-              );
-            })}
-            {data.performanceOvernights.length === 0 && (
-              <li className="py-5 text-center text-sm text-muted-foreground">등록된 사용 기록이 없습니다.</li>
-            )}
-          </ul>
+                    <p className="text-sm text-muted-foreground">
+                      {data.settings.performanceOvernightNights}박 {data.settings.performanceOvernightDays}일 · {data.settings.performanceOvernightCycleWeeks}주 주기
+                    </p>
+                  </>
+                ) : (
+                  <p className="mt-1 text-sm text-muted-foreground">수료외박 시작일을 입력해주세요.</p>
+                )}
+              </div>
+            </div>
+            <button
+              type="button"
+              aria-expanded={expandedSections.overnight}
+              aria-controls="overnight-content"
+              onClick={() => toggleSection("overnight")}
+              className="inline-flex min-h-10 shrink-0 items-center gap-1 rounded-md px-2 text-sm font-medium text-muted-foreground hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
+            >
+              <ChevronDown
+                aria-hidden="true"
+                className={`size-4 transition-transform ${expandedSections.overnight ? "rotate-180" : ""}`}
+              />
+              {expandedSections.overnight ? "숨기기" : "펼치기"}
+            </button>
+          </div>
+          <div id="overnight-content" hidden={!expandedSections.overnight}>
+            <form onSubmit={savePerformanceOvernight} className="mt-4 flex flex-wrap items-end gap-3">
+              <label htmlFor="overnightStartDate" className="min-w-40 flex-1 space-y-2 text-sm font-medium">
+                일정 시작일
+                <input
+                  id="overnightStartDate"
+                  type="date"
+                  value={overnightDateValue}
+                  disabled={!isReady}
+                  onChange={(event) => setOvernightDateInput(event.target.value)}
+                  className={inputClassName}
+                />
+              </label>
+              <button
+                type="submit"
+                disabled={!isReady}
+                className="min-h-11 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-60"
+              >
+                일정 등록 및 사용 처리
+              </button>
+            </form>
+            {overnightError && <p role="alert" className="mt-2 text-sm text-destructive">{overnightError}</p>}
+            <ul className="mt-4 divide-y divide-border">
+              {data.performanceOvernights.map((overnight) => {
+                const linkedEvent = data.events.find((event) => event.id === overnight.eventId);
+                return (
+                  <li key={overnight.id} className="py-3">
+                    <p className="text-sm font-medium">
+                      {overnight.used ? "사용" : "미사용"} · {formatDisplayDate(overnight.availableFrom)}
+                    </p>
+                    {linkedEvent && (
+                      <p className="mt-1 text-sm text-muted-foreground">
+                        일정 연결 · {linkedEvent.title} ({formatDisplayDate(linkedEvent.startDate)}–{formatDisplayDate(linkedEvent.endDate)})
+                      </p>
+                    )}
+                    {overnight.memo && <p className="mt-1 text-sm text-muted-foreground">{overnight.memo}</p>}
+                  </li>
+                );
+              })}
+              {data.performanceOvernights.length === 0 && (
+                <li className="py-5 text-center text-sm text-muted-foreground">등록된 사용 기록이 없습니다.</li>
+              )}
+            </ul>
+          </div>
         </section>
 
         <section aria-labelledby="regular-title" className="border-t border-border pt-5">
-          <div className="flex items-center gap-3">
-            <Umbrella aria-hidden="true" className="size-5 text-primary" />
-            <div>
-              <h2 id="regular-title" className="font-semibold">정기휴가 상세</h2>
-              <p className="text-sm text-muted-foreground">
-                총 {formatDays(data.settings.regularLeaveDays)}, 사용 {formatDays(data.regularLeaveUsedDays)}, 잔여 {formatDays(regularRemaining)}
-              </p>
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <Umbrella aria-hidden="true" className="size-5 text-primary" />
+              <div>
+                <h2 id="regular-title" className="font-semibold">정기휴가 상세</h2>
+                <p className="text-sm text-muted-foreground">
+                  총 {formatDays(data.settings.regularLeaveDays)}, 사용 {formatDays(data.regularLeaveUsedDays)}, 잔여 {formatDays(regularRemaining)}
+                </p>
+              </div>
             </div>
-          </div>
-          <form onSubmit={saveRegularUsage} className="mt-4 flex flex-wrap items-end gap-3">
-            <label htmlFor="regularUsage" className="min-w-40 flex-1 space-y-2 text-sm font-medium">
-              사용일수
-              <input
-                id="regularUsage"
-                type="number"
-                min="0"
-                max={data.settings.regularLeaveDays}
-                step="0.5"
-                value={regularUsageValue}
-                disabled={!isReady}
-                onChange={(event) => setRegularUsageInput(event.target.value)}
-                className={inputClassName}
-              />
-            </label>
             <button
-              type="submit"
-              disabled={!isReady}
-              className="min-h-11 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-60"
+              type="button"
+              aria-expanded={expandedSections.regular}
+              aria-controls="regular-content"
+              onClick={() => toggleSection("regular")}
+              className="inline-flex min-h-10 shrink-0 items-center gap-1 rounded-md px-2 text-sm font-medium text-muted-foreground hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
             >
-              사용량 저장
+              <ChevronDown
+                aria-hidden="true"
+                className={`size-4 transition-transform ${expandedSections.regular ? "rotate-180" : ""}`}
+              />
+              {expandedSections.regular ? "숨기기" : "펼치기"}
             </button>
-          </form>
-          {regularError && <p role="alert" className="mt-2 text-sm text-destructive">{regularError}</p>}
+          </div>
+          <div id="regular-content" hidden={!expandedSections.regular}>
+            <form onSubmit={saveRegularUsage} className="mt-4 flex flex-wrap items-end gap-3">
+              <label htmlFor="regularUsage" className="min-w-40 flex-1 space-y-2 text-sm font-medium">
+                사용일수
+                <input
+                  id="regularUsage"
+                  type="number"
+                  min="0"
+                  max={data.settings.regularLeaveDays}
+                  step="0.5"
+                  value={regularUsageValue}
+                  disabled={!isReady}
+                  onChange={(event) => setRegularUsageInput(event.target.value)}
+                  className={inputClassName}
+                />
+              </label>
+              <button
+                type="submit"
+                disabled={!isReady}
+                className="min-h-11 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-60"
+              >
+                사용량 저장
+              </button>
+            </form>
+            {regularError && <p role="alert" className="mt-2 text-sm text-destructive">{regularError}</p>}
+          </div>
         </section>
 
         <section aria-labelledby="reward-title" className="border-t border-border pt-5">
@@ -586,55 +650,71 @@ export default function LeavePage() {
               type="button"
               onClick={() => {
                 cancelRewardEdit();
+                expandSection("reward");
                 setIsAddingReward(true);
               }}
               className="inline-flex min-h-10 items-center gap-2 rounded-md border border-border px-3 text-sm font-medium hover:bg-muted"
             >
               <Plus aria-hidden="true" className="size-4" /> 포상 추가
             </button>
+            <button
+              type="button"
+              aria-expanded={expandedSections.reward}
+              aria-controls="reward-content"
+              onClick={() => toggleSection("reward")}
+              className="inline-flex min-h-10 shrink-0 items-center gap-1 rounded-md px-2 text-sm font-medium text-muted-foreground hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
+            >
+              <ChevronDown
+                aria-hidden="true"
+                className={`size-4 transition-transform ${expandedSections.reward ? "rotate-180" : ""}`}
+              />
+              {expandedSections.reward ? "숨기기" : "펼치기"}
+            </button>
           </div>
-          {isAddingReward && renderLeaveForm(
-            rewardDraft,
-            setRewardDraft,
-            rewardError,
-            saveReward,
-            cancelRewardEdit,
-            editingRewardId ? "수정 저장" : "포상 저장",
-            rewardGrantCapacity,
-          )}
-          <ul className="mt-4 divide-y divide-border">
-            {data.rewardLeaves.map((leave) => (
-              <li key={leave.id} className="flex items-start justify-between gap-3 py-4">
-                <div className="min-w-0">
-                  <p className="font-medium">{leave.name}</p>
-                  <p className="mt-1 text-sm text-muted-foreground">
-                    {formatDays(leave.grantedDays)} 부여 · {formatDays(leave.usedDays)} 사용 · {formatDays(calculateRemainingLeave(leave.grantedDays, leave.usedDays))} 남음
-                  </p>
-                  <p className="mt-1 text-xs text-muted-foreground">부여일 {leave.grantedAt}</p>
-                  {leave.memo && <p className="mt-2 whitespace-pre-wrap text-sm">{leave.memo}</p>}
-                </div>
-                <div className="flex shrink-0 gap-1">
-                  <button
-                    type="button"
-                    aria-label={`${leave.name} 수정`}
-                    title="수정"
-                    onClick={() => editReward(leave)}
-                    className="grid size-9 place-items-center rounded-md hover:bg-muted"
-                  ><Pencil aria-hidden="true" className="size-4" /></button>
-                  <button
-                    type="button"
-                    aria-label={`${leave.name} 삭제`}
-                    title="삭제"
-                    onClick={() => removeReward(leave.id)}
-                    className="grid size-9 place-items-center rounded-md text-destructive hover:bg-muted"
-                  ><Trash2 aria-hidden="true" className="size-4" /></button>
-                </div>
-              </li>
-            ))}
-            {data.rewardLeaves.length === 0 && !isAddingReward && (
-              <li className="py-6 text-center text-sm text-muted-foreground">등록된 포상휴가가 없습니다.</li>
+          <div id="reward-content" hidden={!expandedSections.reward}>
+            {isAddingReward && renderLeaveForm(
+              rewardDraft,
+              setRewardDraft,
+              rewardError,
+              saveReward,
+              cancelRewardEdit,
+              editingRewardId ? "수정 저장" : "포상 저장",
+              rewardGrantCapacity,
             )}
-          </ul>
+            <ul className="mt-4 divide-y divide-border">
+              {data.rewardLeaves.map((leave) => (
+                <li key={leave.id} className="flex items-start justify-between gap-3 py-4">
+                  <div className="min-w-0">
+                    <p className="font-medium">{leave.name}</p>
+                    <p className="mt-1 text-sm text-muted-foreground">
+                      {formatDays(leave.grantedDays)} 부여 · {formatDays(leave.usedDays)} 사용 · {formatDays(calculateRemainingLeave(leave.grantedDays, leave.usedDays))} 남음
+                    </p>
+                    <p className="mt-1 text-xs text-muted-foreground">부여일 {leave.grantedAt}</p>
+                    {leave.memo && <p className="mt-2 whitespace-pre-wrap text-sm">{leave.memo}</p>}
+                  </div>
+                  <div className="flex shrink-0 gap-1">
+                    <button
+                      type="button"
+                      aria-label={`${leave.name} 수정`}
+                      title="수정"
+                      onClick={() => editReward(leave)}
+                      className="grid size-9 place-items-center rounded-md hover:bg-muted"
+                    ><Pencil aria-hidden="true" className="size-4" /></button>
+                    <button
+                      type="button"
+                      aria-label={`${leave.name} 삭제`}
+                      title="삭제"
+                      onClick={() => removeReward(leave.id)}
+                      className="grid size-9 place-items-center rounded-md text-destructive hover:bg-muted"
+                    ><Trash2 aria-hidden="true" className="size-4" /></button>
+                  </div>
+                </li>
+              ))}
+              {data.rewardLeaves.length === 0 && !isAddingReward && (
+                <li className="py-6 text-center text-sm text-muted-foreground">등록된 포상휴가가 없습니다.</li>
+              )}
+            </ul>
+          </div>
         </section>
 
         <section aria-labelledby="other-title" className="border-t border-border pt-5">
@@ -650,54 +730,70 @@ export default function LeavePage() {
               type="button"
               onClick={() => {
                 cancelOtherEdit();
+                expandSection("other");
                 setIsAddingOther(true);
               }}
               className="inline-flex min-h-10 items-center gap-2 rounded-md border border-border px-3 text-sm font-medium hover:bg-muted"
             >
               <Plus aria-hidden="true" className="size-4" /> 기타 휴가 추가
             </button>
+            <button
+              type="button"
+              aria-expanded={expandedSections.other}
+              aria-controls="other-content"
+              onClick={() => toggleSection("other")}
+              className="inline-flex min-h-10 shrink-0 items-center gap-1 rounded-md px-2 text-sm font-medium text-muted-foreground hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
+            >
+              <ChevronDown
+                aria-hidden="true"
+                className={`size-4 transition-transform ${expandedSections.other ? "rotate-180" : ""}`}
+              />
+              {expandedSections.other ? "숨기기" : "펼치기"}
+            </button>
           </div>
-          {isAddingOther && renderLeaveForm(
-            otherDraft,
-            setOtherDraft,
-            otherError,
-            saveOther,
-            cancelOtherEdit,
-            editingOtherId ? "수정 저장" : "휴가 저장",
-          )}
-          <ul className="mt-4 divide-y divide-border">
-            {otherLeaves.map((leave) => (
-              <li key={leave.id} className="flex items-start justify-between gap-3 py-4">
-                <div className="min-w-0">
-                  <p className="font-medium">{leave.name}</p>
-                  <p className="mt-1 text-sm text-muted-foreground">
-                    {formatDays(leave.grantedDays)} 부여 · {formatDays(leave.usedDays)} 사용 · {formatDays(calculateRemainingLeave(leave.grantedDays, leave.usedDays))} 남음
-                  </p>
-                  <p className="mt-1 text-xs text-muted-foreground">부여일 {leave.grantedAt}</p>
-                  {leave.memo && <p className="mt-2 whitespace-pre-wrap text-sm">{leave.memo}</p>}
-                </div>
-                <div className="flex shrink-0 gap-1">
-                  <button
-                    type="button"
-                    aria-label={`${leave.name} 수정`}
-                    title="수정"
-                    onClick={() => editOther(leave)}
-                    className="grid size-9 place-items-center rounded-md hover:bg-muted"
-                  ><Pencil aria-hidden="true" className="size-4" /></button>
-                  <button
-                    type="button"
-                    aria-label={`${leave.name} 삭제`}
-                    title="삭제"
-                    onClick={() => removeOther(leave.id)}
-                    className="grid size-9 place-items-center rounded-md text-destructive hover:bg-muted"
-                  ><Trash2 aria-hidden="true" className="size-4" /></button>
-                </div>
-              </li>
-            ))}
-            {otherLeaves.length === 0 && !isAddingOther && (
-              <li className="py-6 text-center text-sm text-muted-foreground">등록된 기타 휴가가 없습니다.</li>
+          <div id="other-content" hidden={!expandedSections.other}>
+            {isAddingOther && renderLeaveForm(
+              otherDraft,
+              setOtherDraft,
+              otherError,
+              saveOther,
+              cancelOtherEdit,
+              editingOtherId ? "수정 저장" : "휴가 저장",
             )}
-          </ul>
+            <ul className="mt-4 divide-y divide-border">
+              {otherLeaves.map((leave) => (
+                <li key={leave.id} className="flex items-start justify-between gap-3 py-4">
+                  <div className="min-w-0">
+                    <p className="font-medium">{leave.name}</p>
+                    <p className="mt-1 text-sm text-muted-foreground">
+                      {formatDays(leave.grantedDays)} 부여 · {formatDays(leave.usedDays)} 사용 · {formatDays(calculateRemainingLeave(leave.grantedDays, leave.usedDays))} 남음
+                    </p>
+                    <p className="mt-1 text-xs text-muted-foreground">부여일 {leave.grantedAt}</p>
+                    {leave.memo && <p className="mt-2 whitespace-pre-wrap text-sm">{leave.memo}</p>}
+                  </div>
+                  <div className="flex shrink-0 gap-1">
+                    <button
+                      type="button"
+                      aria-label={`${leave.name} 수정`}
+                      title="수정"
+                      onClick={() => editOther(leave)}
+                      className="grid size-9 place-items-center rounded-md hover:bg-muted"
+                    ><Pencil aria-hidden="true" className="size-4" /></button>
+                    <button
+                      type="button"
+                      aria-label={`${leave.name} 삭제`}
+                      title="삭제"
+                      onClick={() => removeOther(leave.id)}
+                      className="grid size-9 place-items-center rounded-md text-destructive hover:bg-muted"
+                    ><Trash2 aria-hidden="true" className="size-4" /></button>
+                  </div>
+                </li>
+              ))}
+              {otherLeaves.length === 0 && !isAddingOther && (
+                <li className="py-6 text-center text-sm text-muted-foreground">등록된 기타 휴가가 없습니다.</li>
+              )}
+            </ul>
+          </div>
         </section>
       </div>
     </section>

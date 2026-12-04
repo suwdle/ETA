@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { format, parseISO } from "date-fns";
-import { CalendarDays, Clock3, Pencil, Plus, Trash2, X } from "lucide-react";
+import { CalendarDays, ChevronDown, Clock3, Pencil, Plus, Trash2, X } from "lucide-react";
 import { useAppData } from "@/hooks/use-app-data";
 import { deleteEvent, saveEvent } from "@/lib/events";
 import { calculateNextPerformanceOvernight } from "@/lib/leave";
@@ -121,6 +121,7 @@ export default function EventsPage() {
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [deleteError, setDeleteError] = useState("");
   const [isFormOpen, setIsFormOpen] = useState(false);
+  const [isEventsExpanded, setIsEventsExpanded] = useState(true);
 
   const nextPerformanceDate = calculateNextPerformanceOvernight(
     data.settings.performanceOvernightBaseDate ?? "",
@@ -466,59 +467,81 @@ export default function EventsPage() {
         </form>
       )}
 
-      {!isReady ? (
-        <p className="py-8 text-center text-sm text-muted-foreground">일정을 불러오는 중입니다.</p>
-      ) : sortedEvents.length === 0 ? (
-        <p className="py-8 text-center text-sm text-muted-foreground">등록된 일정이 없습니다.</p>
-      ) : (
-        <ul className="divide-y divide-border">
-          {sortedEvents.map((event) => {
-            const connection = getLeaveConnectionLabel(event, data);
-            return (
-              <li key={event.id} className="flex items-start justify-between gap-3 py-4">
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h2 className="break-words font-medium">{event.title}</h2>
-                    <span className="rounded-sm bg-muted px-2 py-0.5 text-xs text-muted-foreground">{getEventTypeLabel(event.type)}</span>
-                    <span className="text-xs text-muted-foreground">{getEventStatusLabel(event.status)}</span>
-                  </div>
-                  <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
-                    <span>{formatEventDate(event.startDate)}{event.endDate !== event.startDate ? ` ~ ${formatEventDate(event.endDate)}` : ""}</span>
-                    {event.startTime && <span className="inline-flex items-center gap-1"><Clock3 aria-hidden="true" className="size-3" />{event.startTime}</span>}
-                  </p>
-                  {connection && <p className="mt-1 text-sm text-primary">{connection}{event.leaveDays ? ` · ${event.leaveDays}일` : ""}</p>}
-                  {event.overnightId && <p className="mt-1 text-sm text-accent-foreground">성과제외박 사용</p>}
-                  {event.proposer && <p className="mt-1 text-sm text-muted-foreground">제안자 · {event.proposer}</p>}
-                  {event.description && <p className="mt-2 whitespace-pre-wrap break-words text-sm text-muted-foreground">{event.description}</p>}
-                </div>
-                <div className="flex shrink-0 gap-1">
-                  <button
-                    type="button"
-                    aria-label={`${event.title} 수정`}
-                    title="수정"
-                    onClick={() => openEditForm(event)}
-                    className="grid size-9 place-items-center rounded-md hover:bg-muted"
-                  >
-                    <Pencil aria-hidden="true" className="size-4" />
-                  </button>
-                  <button
-                    type="button"
-                    aria-label={`${event.title} 삭제`}
-                    title="삭제"
-                    onClick={() => {
-                      setDeleteId(event.id);
-                      setDeleteError("");
-                    }}
-                    className="grid size-9 place-items-center rounded-md text-destructive hover:bg-muted"
-                  >
-                    <Trash2 aria-hidden="true" className="size-4" />
-                  </button>
-                </div>
-              </li>
-            );
-          })}
-        </ul>
-      )}
+      <section aria-labelledby="event-list-title">
+        <div className="flex items-center justify-between gap-3 border-b border-border pb-2">
+          <h2 id="event-list-title" className="font-semibold">
+            등록된 일정 <span className="text-sm font-normal text-muted-foreground">({sortedEvents.length})</span>
+          </h2>
+          <button
+            type="button"
+            aria-expanded={isEventsExpanded}
+            aria-controls="event-list-content"
+            onClick={() => setIsEventsExpanded((expanded) => !expanded)}
+            className="inline-flex min-h-10 shrink-0 items-center gap-1 rounded-md px-2 text-sm font-medium text-muted-foreground hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
+          >
+            <ChevronDown
+              aria-hidden="true"
+              className={`size-4 transition-transform ${isEventsExpanded ? "rotate-180" : ""}`}
+            />
+            {isEventsExpanded ? "숨기기" : "펼치기"}
+          </button>
+        </div>
+        <div id="event-list-content" hidden={!isEventsExpanded}>
+          {!isReady ? (
+            <p className="py-8 text-center text-sm text-muted-foreground">일정을 불러오는 중입니다.</p>
+          ) : sortedEvents.length === 0 ? (
+            <p className="py-8 text-center text-sm text-muted-foreground">등록된 일정이 없습니다.</p>
+          ) : (
+            <ul className="divide-y divide-border">
+              {sortedEvents.map((event) => {
+                const connection = getLeaveConnectionLabel(event, data);
+                return (
+                  <li key={event.id} className="flex items-start justify-between gap-3 py-4">
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h2 className="break-words font-medium">{event.title}</h2>
+                        <span className="rounded-sm bg-muted px-2 py-0.5 text-xs text-muted-foreground">{getEventTypeLabel(event.type)}</span>
+                        <span className="text-xs text-muted-foreground">{getEventStatusLabel(event.status)}</span>
+                      </div>
+                      <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
+                        <span>{formatEventDate(event.startDate)}{event.endDate !== event.startDate ? ` ~ ${formatEventDate(event.endDate)}` : ""}</span>
+                        {event.startTime && <span className="inline-flex items-center gap-1"><Clock3 aria-hidden="true" className="size-3" />{event.startTime}</span>}
+                      </p>
+                      {connection && <p className="mt-1 text-sm text-primary">{connection}{event.leaveDays ? ` · ${event.leaveDays}일` : ""}</p>}
+                      {event.overnightId && <p className="mt-1 text-sm text-accent-foreground">성과제외박 사용</p>}
+                      {event.proposer && <p className="mt-1 text-sm text-muted-foreground">제안자 · {event.proposer}</p>}
+                      {event.description && <p className="mt-2 whitespace-pre-wrap break-words text-sm text-muted-foreground">{event.description}</p>}
+                    </div>
+                    <div className="flex shrink-0 gap-1">
+                      <button
+                        type="button"
+                        aria-label={`${event.title} 수정`}
+                        title="수정"
+                        onClick={() => openEditForm(event)}
+                        className="grid size-9 place-items-center rounded-md hover:bg-muted"
+                      >
+                        <Pencil aria-hidden="true" className="size-4" />
+                      </button>
+                      <button
+                        type="button"
+                        aria-label={`${event.title} 삭제`}
+                        title="삭제"
+                        onClick={() => {
+                          setDeleteId(event.id);
+                          setDeleteError("");
+                        }}
+                        className="grid size-9 place-items-center rounded-md text-destructive hover:bg-muted"
+                      >
+                        <Trash2 aria-hidden="true" className="size-4" />
+                      </button>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </div>
+      </section>
 
       {deleteId && (
         <div className="fixed inset-0 z-50 grid place-items-center bg-black/40 p-5">
