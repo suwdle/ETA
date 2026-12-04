@@ -18,6 +18,7 @@ function getEventTypeLabel(type: string): string {
 export default function Home() {
   const { data, isReady } = useAppData();
   const today = format(new Date(), "yyyy-MM-dd");
+  const todayLabel = format(new Date(), "yyyy.MM.dd");
   const todayEvents = data.events
     .filter(
       (event) =>
@@ -30,17 +31,29 @@ export default function Home() {
 
   return (
     <div className="space-y-8">
-      <header>
-        <h1 className="mt-1 text-2xl font-semibold">홈</h1>
+      <header className="flex items-end justify-between gap-4 border-b-2 border-foreground pb-4">
+        <div>
+          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-primary">Dashboard / 01</p>
+          <h1 className="mt-2 text-3xl font-black">홈</h1>
+        </div>
+        <span className="border border-foreground/30 bg-card px-2 py-1 text-xs font-bold tabular-nums">
+          {todayLabel}
+        </span>
       </header>
       <DDayCard
         dischargeDate={data.settings.dischargeDate}
         isReady={isReady}
       />
-      <section aria-labelledby="today-events-title" className="border-t border-border pt-5">
+      <section
+        aria-labelledby="today-events-title"
+        className="rounded-xl border-2 border-foreground bg-card p-4 shadow-[3px_3px_0_var(--foreground)] sm:p-5"
+      >
         <div className="flex items-center justify-between gap-3">
-          <h2 id="today-events-title" className="font-semibold">오늘 일정</h2>
-          <Link href="/events" className="inline-flex min-h-9 items-center gap-1 text-sm font-medium text-muted-foreground hover:text-foreground">
+          <div>
+            <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-primary">Today / {todayLabel}</p>
+            <h2 id="today-events-title" className="mt-1 text-lg font-black">오늘 일정</h2>
+          </div>
+          <Link href="/events" className="inline-flex min-h-9 items-center gap-1 text-sm font-bold text-muted-foreground hover:text-foreground">
             전체 일정 <ArrowRight aria-hidden="true" className="size-4" />
           </Link>
         </div>

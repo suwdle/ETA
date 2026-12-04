@@ -210,28 +210,29 @@ export default function EventsPage() {
 
   return (
     <section aria-labelledby="events-title" className="space-y-6">
-      <header className="flex items-start justify-between gap-3">
+      <header className="flex items-start justify-between gap-3 border-b-2 border-foreground pb-4">
         <div className="flex items-start gap-4">
-          <span className="grid size-12 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
+          <span className="grid size-12 shrink-0 place-items-center rounded-md border-2 border-foreground bg-accent text-accent-foreground shadow-[2px_2px_0_var(--foreground)]">
             <CalendarDays aria-hidden="true" className="size-6" />
           </span>
           <div>
-            <h1 id="events-title" className="mt-1 text-2xl font-semibold">일정</h1>
+            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-primary">Personal Agenda / 03</p>
+            <h1 id="events-title" className="mt-1 text-3xl font-black">일정</h1>
           </div>
         </div>
         <button
           type="button"
           onClick={openNewForm}
           disabled={!isReady}
-          className="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-60"
+          className="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-md border-2 border-foreground bg-primary px-3 text-sm font-bold text-primary-foreground shadow-[2px_2px_0_var(--foreground)] hover:bg-primary/90 disabled:opacity-60"
         >
           <Plus aria-hidden="true" className="size-4" /> 추가
         </button>
       </header>
 
       {isFormOpen && (
-        <form onSubmit={handleSubmit} className="space-y-4 border-y border-border py-5">
-          <h2 className="font-semibold">{editingId ? "일정 수정" : "일정 추가"}</h2>
+        <form onSubmit={handleSubmit} className="space-y-4 rounded-xl border-2 border-foreground bg-card p-4 shadow-[3px_3px_0_var(--foreground)] sm:p-5">
+          <h2 className="text-lg font-black">{editingId ? "일정 수정" : "일정 추가"}</h2>
           <div className="flex items-start gap-3 rounded-md bg-accent px-4 py-3 text-accent-foreground">
             <BedDouble aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
             <div className="text-sm">
@@ -450,11 +451,14 @@ export default function EventsPage() {
         </form>
       )}
 
-      <section aria-labelledby="event-list-title">
-        <div className="flex items-center justify-between gap-3 border-b border-border pb-2">
-          <h2 id="event-list-title" className="font-semibold">
-            등록된 일정 <span className="text-sm font-normal text-muted-foreground">({sortedEvents.length})</span>
-          </h2>
+      <section aria-labelledby="event-list-title" className="rounded-xl border-2 border-foreground bg-card p-4 shadow-[3px_3px_0_var(--foreground)] sm:p-5">
+        <div className="flex items-center justify-between gap-3 border-b-2 border-foreground/30 pb-2">
+          <div>
+            <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-primary">Event Log</p>
+            <h2 id="event-list-title" className="mt-1 text-lg font-black">
+              등록된 일정 <span className="text-sm font-semibold text-muted-foreground">({sortedEvents.length})</span>
+            </h2>
+          </div>
           <button
             type="button"
             aria-expanded={isEventsExpanded}

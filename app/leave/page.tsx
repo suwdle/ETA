@@ -401,33 +401,34 @@ export default function LeavePage() {
 
   return (
     <section aria-labelledby="leave-title" className="space-y-8">
-      <header className="flex items-start gap-4">
-        <span className="grid size-12 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
+      <header className="flex items-start gap-4 border-b-2 border-foreground pb-4">
+        <span className="grid size-12 shrink-0 place-items-center rounded-md border-2 border-foreground bg-accent text-accent-foreground shadow-[2px_2px_0_var(--foreground)]">
           <Umbrella aria-hidden="true" className="size-6" />
         </span>
         <div>
-          <h1 id="leave-title" className="mt-1 text-2xl font-semibold">휴가</h1>
+          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-primary">Time Off / 04</p>
+          <h1 id="leave-title" className="mt-1 text-3xl font-black">휴가</h1>
         </div>
       </header>
 
       <div className="grid gap-3 sm:grid-cols-3">
-        <article className="rounded-lg border border-border p-4">
-          <p className="text-sm font-medium">정기휴가</p>
-          <p className="mt-3 text-2xl font-semibold">{formatDays(regularRemaining)} 남음</p>
+        <article className="rounded-xl border-2 border-foreground/30 bg-card p-4 shadow-[2px_2px_0_var(--foreground)]">
+          <p className="text-sm font-bold">정기휴가</p>
+          <p className="mt-3 text-2xl font-black tabular-nums">{formatDays(regularRemaining)} 남음</p>
           <p className="mt-1 text-xs text-muted-foreground">
             {formatDays(data.regularLeaveUsedDays)} 사용 / {formatDays(data.settings.regularLeaveDays)} 부여
           </p>
         </article>
-        <article className="rounded-lg border border-border p-4">
-          <p className="text-sm font-medium">포상휴가</p>
-          <p className="mt-3 text-2xl font-semibold">{formatDays(rewardRemaining)} 남음</p>
+        <article className="rounded-xl border-2 border-foreground/30 bg-card p-4 shadow-[2px_2px_0_var(--foreground)]">
+          <p className="text-sm font-bold">포상휴가</p>
+          <p className="mt-3 text-2xl font-black tabular-nums">{formatDays(rewardRemaining)} 남음</p>
           <p className="mt-1 text-xs text-muted-foreground">
             {data.rewardLeaves.length}개 포상 기록
           </p>
         </article>
-        <article className="rounded-lg border border-border p-4">
-          <p className="text-sm font-medium">기타 휴가</p>
-          <p className="mt-3 text-2xl font-semibold">{formatDays(otherRemaining)} 남음</p>
+        <article className="rounded-xl border-2 border-foreground/30 bg-card p-4 shadow-[2px_2px_0_var(--foreground)]">
+          <p className="text-sm font-bold">기타 휴가</p>
+          <p className="mt-3 text-2xl font-black tabular-nums">{formatDays(otherRemaining)} 남음</p>
           <p className="mt-1 text-xs text-muted-foreground">
             {otherLeaves.length}개 휴가 기록
           </p>
@@ -435,7 +436,7 @@ export default function LeavePage() {
       </div>
 
       <div className="space-y-6">
-        <section aria-labelledby="overnight-title" className="border-t border-border pt-5">
+        <section aria-labelledby="overnight-title" className="border-t-2 border-foreground pt-5">
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-3">
               <BedDouble aria-hidden="true" className="size-5 text-primary" />
@@ -484,7 +485,7 @@ export default function LeavePage() {
           </div>
         </section>
 
-        <section aria-labelledby="regular-title" className="border-t border-border pt-5">
+        <section aria-labelledby="regular-title" className="border-t-2 border-foreground/30 pt-5">
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-3">
               <Umbrella aria-hidden="true" className="size-5 text-primary" />
@@ -537,7 +538,7 @@ export default function LeavePage() {
           </div>
         </section>
 
-        <section aria-labelledby="reward-title" className="border-t border-border pt-5">
+        <section aria-labelledby="reward-title" className="border-t-2 border-foreground/30 pt-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3">
               <Gift aria-hidden="true" className="size-5 text-primary" />
@@ -625,7 +626,7 @@ export default function LeavePage() {
           </div>
         </section>
 
-        <section aria-labelledby="other-title" className="border-t border-border pt-5">
+        <section aria-labelledby="other-title" className="border-t-2 border-foreground/30 pt-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3">
               <Umbrella aria-hidden="true" className="size-5 text-muted-foreground" />

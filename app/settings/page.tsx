@@ -104,20 +104,20 @@ export default function SettingsPage() {
 
   return (
     <section aria-labelledby="settings-title" className="space-y-8">
-      <header className="flex items-start gap-4">
-        <span className="grid size-12 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
+      <header className="flex items-start gap-4 border-b-2 border-foreground pb-4">
+        <span className="grid size-12 shrink-0 place-items-center rounded-md border-2 border-foreground bg-accent text-accent-foreground shadow-[2px_2px_0_var(--foreground)]">
           <CalendarDays aria-hidden="true" className="size-6" />
         </span>
         <div>
-          <p className="text-xs font-semibold uppercase text-primary">PREFERENCES</p>
-          <h1 id="settings-title" className="mt-1 text-2xl font-semibold">
+          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-primary">Settings / 05</p>
+          <h1 id="settings-title" className="mt-1 text-3xl font-black">
             복무 정보
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">입대일과 전역일</p>
         </div>
       </header>
 
-      <form onSubmit={handleSubmit} className="max-w-lg space-y-6">
+      <form onSubmit={handleSubmit} className="max-w-lg space-y-6 rounded-xl border-2 border-foreground bg-card p-4 shadow-[3px_3px_0_var(--foreground)] sm:p-5">
         <div className="space-y-2">
           <label htmlFor="serviceStartDate" className="text-sm font-medium">
             입대일 <span className="text-muted-foreground">(선택)</span>
@@ -156,7 +156,7 @@ export default function SettingsPage() {
           )}
         </div>
 
-        <fieldset className="space-y-5 border-t border-border pt-5">
+        <fieldset className="space-y-5 border-t-2 border-foreground/30 pt-5">
           <legend className="text-base font-semibold">휴가 기준</legend>
           <div className="space-y-2">
             <label htmlFor="regularLeaveDays" className="text-sm font-medium">
@@ -187,7 +187,7 @@ export default function SettingsPage() {
           )}
         </fieldset>
 
-        <fieldset className="space-y-5 border-t border-border pt-5">
+        <fieldset className="space-y-5 border-t-2 border-foreground/30 pt-5">
           <legend className="text-base font-semibold">성과제외박</legend>
           <div className="grid gap-4 sm:grid-cols-3">
             <label htmlFor="performanceOvernightCycleWeeks" className="space-y-2 text-sm font-medium">
@@ -261,7 +261,7 @@ export default function SettingsPage() {
           <button
             type="submit"
             disabled={!isReady}
-            className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-60"
+            className="inline-flex min-h-11 items-center gap-2 rounded-md border-2 border-foreground bg-primary px-4 text-sm font-bold text-primary-foreground shadow-[2px_2px_0_var(--foreground)] transition-colors hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-60"
           >
             <Save aria-hidden="true" className="size-4" />
             저장

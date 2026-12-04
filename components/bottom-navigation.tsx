@@ -18,7 +18,7 @@ export function BottomNavigation() {
   if (pathname === "/login") return null;
 
   return (
-    <footer className="fixed inset-x-0 bottom-0 z-30 border-t border-border/90 bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur">
+    <footer className="fixed inset-x-0 bottom-0 z-30 border-t-2 border-foreground/90 bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur">
       <nav aria-label="주요 메뉴" className="mx-auto grid h-16 max-w-3xl grid-cols-5 px-1 sm:px-2">
         {navigationItems.map(({ href, label, icon: Icon }) => {
           const isActive = href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
@@ -28,12 +28,14 @@ export function BottomNavigation() {
               key={href}
               href={href}
               aria-current={isActive ? "page" : undefined}
-              className={`flex min-h-14 flex-col items-center justify-center gap-1 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-ring ${
-                isActive ? "text-primary" : "text-muted-foreground hover:text-foreground"
+              className={`flex min-h-14 flex-col items-center justify-center gap-1 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-ring ${
+                isActive ? "text-foreground" : "text-muted-foreground hover:text-foreground"
               }`}
             >
-              <Icon aria-hidden="true" className="size-5" />
-              <span>{label}</span>
+              <Icon aria-hidden="true" className={`size-5 ${isActive ? "stroke-[2.5]" : ""}`} />
+              <span className={isActive ? "rounded-sm bg-accent px-2 py-0.5 text-accent-foreground" : "px-2 py-0.5"}>
+                {label}
+              </span>
             </Link>
           );
         })}

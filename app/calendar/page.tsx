@@ -161,12 +161,13 @@ export default function CalendarPage() {
 
   return (
     <section aria-labelledby="calendar-title" className="space-y-5">
-      <header className="flex items-start gap-4">
-        <span className="grid size-12 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
+      <header className="flex items-start gap-4 border-b-2 border-foreground pb-4">
+        <span className="grid size-12 shrink-0 place-items-center rounded-md border-2 border-foreground bg-accent text-accent-foreground shadow-[2px_2px_0_var(--foreground)]">
           <CalendarDays aria-hidden="true" className="size-6" />
         </span>
         <div>
-          <h1 id="calendar-title" className="mt-1 text-2xl font-semibold">캘린더</h1>
+          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-primary">Monthly View / 02</p>
+          <h1 id="calendar-title" className="mt-1 text-3xl font-black">캘린더</h1>
         </div>
       </header>
 
@@ -181,7 +182,7 @@ export default function CalendarPage() {
           >
             <ChevronLeft aria-hidden="true" className="size-5" />
           </button>
-          <h2 aria-live="polite" className="min-w-32 text-center text-lg font-semibold">
+          <h2 aria-live="polite" className="min-w-32 text-center text-lg font-black tabular-nums">
             {format(displayedMonth, "yyyy년 M월", { locale: ko })}
           </h2>
           <button
@@ -227,8 +228,9 @@ export default function CalendarPage() {
         role="grid"
         aria-label={`${format(displayedMonth, "yyyy년 M월", { locale: ko })} 일정`}
         hidden={!isCalendarExpanded}
+        className="overflow-hidden rounded-xl border-2 border-foreground bg-card shadow-[3px_3px_0_var(--foreground)]"
       >
-        <div role="row" className="grid grid-cols-7 border-b border-border pb-2 text-center text-xs font-medium text-muted-foreground">
+        <div role="row" className="grid grid-cols-7 border-b border-foreground/30 bg-secondary py-1 text-center text-xs font-bold text-secondary-foreground">
           {weekdays.map((weekday) => (
             <div key={weekday} role="columnheader" className="py-1">{weekday}</div>
           ))}
@@ -303,7 +305,11 @@ export default function CalendarPage() {
         })}
       </div>
 
-      <section aria-labelledby="selected-date-title" aria-busy={!isReady} className="border-t border-border pt-4">
+      <section
+        aria-labelledby="selected-date-title"
+        aria-busy={!isReady}
+        className="rounded-xl border-2 border-foreground bg-card p-4 shadow-[3px_3px_0_var(--foreground)]"
+      >
         <div className="flex items-center justify-between gap-3">
           <h2 id="selected-date-title" className="text-lg font-semibold">
             {format(selectedDate, "M월 d일 (EEEE)", { locale: ko })}
