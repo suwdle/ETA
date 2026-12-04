@@ -95,6 +95,17 @@ export async function loadAppDataFromSupabase(
       .filter((event) => event.overnightId)
       .map((event) => [event.overnightId as string, event.id]),
   );
+  const usedOvernightDates = new Set(
+    performanceOvernights
+      .filter((overnight) => eventByOvernightId.has(overnight.id))
+      .map((overnight) => overnight.available_from),
+  );
+  // A cycle date represents one overnight; discard stale unused duplicates from older saves.
+  const normalizedOvernights = performanceOvernights.filter(
+    (overnight) =>
+      eventByOvernightId.has(overnight.id) ||
+      !usedOvernightDates.has(overnight.available_from),
+  );
   const data: AppData = {
     settings: settings
       ? {
@@ -127,7 +138,7 @@ export async function loadAppDataFromSupabase(
       grantedAt: row.granted_at,
       memo: row.memo ?? undefined,
     })),
-    performanceOvernights: performanceOvernights.map((row) => {
+    performanceOvernights: normalizedOvernights.map((row) => {
       const eventId = eventByOvernightId.get(row.id);
       return {
         id: row.id,

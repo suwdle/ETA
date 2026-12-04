@@ -127,6 +127,20 @@ export default function EventsPage() {
     data.settings.performanceOvernightBaseDate ?? "",
     data.settings.performanceOvernightCycleWeeks,
   );
+  const editingEvent = editingId
+    ? data.events.find((event) => event.id === editingId)
+    : undefined;
+  const editingOvernight = editingEvent?.overnightId
+    ? data.performanceOvernights.find(
+        (overnight) => overnight.id === editingEvent.overnightId,
+      )
+    : undefined;
+  const availablePerformanceOvernight = nextPerformanceDate
+    ? data.performanceOvernights.find(
+        (overnight) =>
+          !overnight.used && overnight.availableFrom === nextPerformanceDate,
+      )
+    : undefined;
   const availableOtherLeaves = data.leaves.filter((leave) => leave.category === "OTHER");
   const sortedEvents = [...data.events].sort((first, second) =>
     first.startDate.localeCompare(second.startDate) ||
@@ -154,16 +168,28 @@ export default function EventsPage() {
 
   function handleSubmit(formEvent: FormEvent<HTMLFormElement>) {
     formEvent.preventDefault();
-    const currentEvent = editingId
-      ? data.events.find((event) => event.id === editingId)
-      : undefined;
+    const currentEvent = editingEvent;
+    const availabilityDate =
+      editingOvernight?.availableFrom ?? nextPerformanceDate;
+    const isNewUsage = !currentEvent?.overnightId;
+    if (
+      draft.type === "OVERNIGHT" &&
+      draft.usePerformanceOvernight &&
+      availabilityDate &&
+      (isNewUsage || draft.startDate !== currentEvent?.startDate) &&
+      draft.startDate < availabilityDate
+    ) {
+      setFormError(`성과제외박은 가능일인 ${formatEventDate(availabilityDate)} 이후 일정에만 연결할 수 있습니다.`);
+      return;
+    }
+
     const eventId = editingId ?? crypto.randomUUID();
     const performanceDate = draft.usePerformanceOvernight
       ? nextPerformanceDate ?? draft.startDate
       : null;
 
     const overnightId = draft.type === "OVERNIGHT" && draft.usePerformanceOvernight
-      ? currentEvent?.overnightId ?? crypto.randomUUID()
+      ? currentEvent?.overnightId ?? availablePerformanceOvernight?.id ?? crypto.randomUUID()
       : undefined;
     const now = new Date().toISOString();
     const event: Event = {
@@ -188,7 +214,12 @@ export default function EventsPage() {
     };
 
     let performanceOvernight: PerformanceOvernight | undefined;
-    if (overnightId && performanceDate && !currentEvent?.overnightId) {
+    if (
+      overnightId &&
+      performanceDate &&
+      !currentEvent?.overnightId &&
+      !availablePerformanceOvernight
+    ) {
       performanceOvernight = {
         id: overnightId,
         availableFrom: performanceDate,
@@ -296,6 +327,13 @@ export default function EventsPage() {
               <input
                 required
                 type="date"
+                min={
+                  draft.type === "OVERNIGHT" &&
+                  draft.usePerformanceOvernight &&
+                  !editingEvent?.overnightId
+                    ? nextPerformanceDate ?? undefined
+                    : undefined
+                }
                 value={draft.startDate}
                 disabled={!isReady}
                 onChange={(event) => setDraft({ ...draft, startDate: event.target.value })}
@@ -428,8 +466,9 @@ export default function EventsPage() {
               </label>
               {draft.usePerformanceOvernight && (
                 <p className="text-xs text-muted-foreground">
-                  다음 주기 {nextPerformanceDate ? format(parseISO(nextPerformanceDate), "yyyy.MM.dd") : "연결된 성과제외박"}
-                  {nextPerformanceDate ? ` · ${data.settings.performanceOvernightNights}박 ${data.settings.performanceOvernightDays}일` : ""}
+                  {nextPerformanceDate
+                    ? `다음 가능일 ${format(parseISO(nextPerformanceDate), "yyyy.MM.dd")} · ${data.settings.performanceOvernightNights}박 ${data.settings.performanceOvernightDays}일 · 저장 시 해당 회차를 사용 처리합니다.`
+                    : "기준일이 설정되지 않아 이 일정 시작일을 기준으로 주기를 시작합니다."}
                 </p>
               )}
             </fieldset>

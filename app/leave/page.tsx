@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { addDays, format, parseISO } from "date-fns";
+import { format, parseISO } from "date-fns";
 import {
   BedDouble,
   ChevronDown,
@@ -12,6 +12,7 @@ import {
   Umbrella,
   X,
 } from "lucide-react";
+import Link from "next/link";
 import { REWARD_LEAVE_MAX_DAYS } from "@/data/defaults";
 import { useAppData } from "@/hooks/use-app-data";
 import {
@@ -20,7 +21,7 @@ import {
   calculateRewardLeaveRemaining,
 } from "@/lib/leave";
 import { isValidDateString } from "@/lib/discharge";
-import type { Event, Leave, PerformanceOvernight, RewardLeave } from "@/types";
+import type { Leave, RewardLeave } from "@/types";
 
 type LeaveDraft = {
   name: string;
@@ -76,8 +77,6 @@ export default function LeavePage() {
   const { data, setData, isReady } = useAppData();
   const [regularUsageInput, setRegularUsageInput] = useState<string | null>(null);
   const [regularError, setRegularError] = useState("");
-  const [overnightDateInput, setOvernightDateInput] = useState<string | null>(null);
-  const [overnightError, setOvernightError] = useState("");
   const [rewardDraft, setRewardDraft] = useState<LeaveDraft>(emptyDraft);
   const [rewardError, setRewardError] = useState("");
   const [editingRewardId, setEditingRewardId] = useState<string | null>(null);
@@ -98,7 +97,6 @@ export default function LeavePage() {
     data.settings.performanceOvernightBaseDate ?? "",
     data.settings.performanceOvernightCycleWeeks,
   );
-  const overnightDateValue = overnightDateInput ?? nextOvernightDate ?? "";
   const regularRemaining = calculateRemainingLeave(
     data.settings.regularLeaveDays,
     data.regularLeaveUsedDays,
@@ -154,65 +152,6 @@ export default function LeavePage() {
     setData((current) => ({ ...current, regularLeaveUsedDays: usedDays }));
     setRegularUsageInput(null);
     setRegularError("");
-  }
-
-  function savePerformanceOvernight(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const startDate = overnightDateValue;
-    if (!isValidDateString(startDate)) {
-      setOvernightError("올바른 시작일을 입력해 주세요.");
-      return;
-    }
-
-    const overnightId = crypto.randomUUID();
-    const eventId = crypto.randomUUID();
-    const now = new Date().toISOString();
-    const { performanceOvernightCycleWeeks, performanceOvernightNights, performanceOvernightDays } =
-      data.settings;
-    if (
-      !Number.isInteger(performanceOvernightNights) ||
-      !Number.isInteger(performanceOvernightDays) ||
-      performanceOvernightNights < 1 ||
-      performanceOvernightDays < 1
-    ) {
-      setOvernightError("성과제외박 숙박 및 기간 설정을 확인해 주세요.");
-      return;
-    }
-    const overnight: PerformanceOvernight = {
-      id: overnightId,
-      availableFrom: nextOvernightDate ?? startDate,
-      cycleWeeks: performanceOvernightCycleWeeks,
-      durationNights: performanceOvernightNights,
-      durationDays: performanceOvernightDays,
-      used: true,
-      eventId,
-    };
-    const overnightEvent: Event = {
-      id: eventId,
-      title: `성과제외박 ${performanceOvernightNights}박 ${performanceOvernightDays}일`,
-      type: "OVERNIGHT",
-      status: "CONFIRMED",
-      startDate,
-      endDate: format(
-        addDays(parseISO(startDate), performanceOvernightDays - 1),
-        "yyyy-MM-dd",
-      ),
-      overnightId,
-      createdAt: now,
-      updatedAt: now,
-    };
-
-    setData((current) => ({
-      ...current,
-      settings: {
-        ...current.settings,
-        performanceOvernightBaseDate: nextOvernightDate ?? startDate,
-      },
-      performanceOvernights: [...current.performanceOvernights, overnight],
-      events: [...current.events, overnightEvent],
-    }));
-    setOvernightDateInput(null);
-    setOvernightError("");
   }
 
   function saveReward(event: FormEvent<HTMLFormElement>) {
@@ -512,7 +451,9 @@ export default function LeavePage() {
                     </p>
                   </>
                 ) : (
-                  <p className="mt-1 text-sm text-muted-foreground">수료외박 시작일을 입력해주세요.</p>
+                  <p className="mt-1 text-sm text-muted-foreground">
+                    기준일과 주기 설정 후 다음 가능일이 표시됩니다.
+                  </p>
                 )}
               </div>
             </div>
@@ -531,35 +472,32 @@ export default function LeavePage() {
             </button>
           </div>
           <div id="overnight-content" hidden={!expandedSections.overnight}>
-            <form onSubmit={savePerformanceOvernight} className="mt-4 flex flex-wrap items-end gap-3">
-              <label htmlFor="overnightStartDate" className="min-w-40 flex-1 space-y-2 text-sm font-medium">
-                일정 시작일
-                <input
-                  id="overnightStartDate"
-                  type="date"
-                  value={overnightDateValue}
-                  disabled={!isReady}
-                  onChange={(event) => setOvernightDateInput(event.target.value)}
-                  className={inputClassName}
-                />
-              </label>
-              <button
-                type="submit"
-                disabled={!isReady}
-                className="min-h-11 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-60"
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-md bg-muted/50 p-4">
+              <p className="text-sm text-muted-foreground">
+                성과제외박은 일정 탭에서 외박 일정에 연결해 등록합니다.
+              </p>
+              <Link
+                href="/events"
+                className="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-md border border-border px-3 text-sm font-medium hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
               >
-                일정 등록 및 사용 처리
-              </button>
-            </form>
-            {overnightError && <p role="alert" className="mt-2 text-sm text-destructive">{overnightError}</p>}
+                <Plus aria-hidden="true" className="size-4" />
+                외박 일정 등록
+              </Link>
+            </div>
             <ul className="mt-4 divide-y divide-border">
               {data.performanceOvernights.map((overnight) => {
                 const linkedEvent = data.events.find((event) => event.id === overnight.eventId);
+                const eventDate = linkedEvent?.startDate ?? overnight.availableFrom;
                 return (
                   <li key={overnight.id} className="py-3">
                     <p className="text-sm font-medium">
-                      {overnight.used ? "사용" : "미사용"} · {formatDisplayDate(overnight.availableFrom)}
+                      {overnight.used ? "사용" : "미사용"} · {formatDisplayDate(eventDate)}
                     </p>
+                    {linkedEvent && overnight.availableFrom !== linkedEvent.startDate && (
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        가능일 · {formatDisplayDate(overnight.availableFrom)}
+                      </p>
+                    )}
                     {linkedEvent && (
                       <p className="mt-1 text-sm text-muted-foreground">
                         일정 연결 · {linkedEvent.title} ({formatDisplayDate(linkedEvent.startDate)}–{formatDisplayDate(linkedEvent.endDate)})

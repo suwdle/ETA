@@ -223,8 +223,18 @@ function applyEventChange(
       performanceOvernights: [...nextData.performanceOvernights, newPerformanceOvernight],
     };
   } else if (nextEvent?.overnightId) {
+    const linkedRecord = nextData.performanceOvernights.find(
+      (record) => record.id === nextEvent.overnightId,
+    );
+    const isNewUsage = previousEvent?.overnightId !== nextEvent.overnightId;
     nextData = {
       ...nextData,
+      settings: isNewUsage && linkedRecord
+        ? {
+            ...nextData.settings,
+            performanceOvernightBaseDate: linkedRecord.availableFrom,
+          }
+        : nextData.settings,
       performanceOvernights: nextData.performanceOvernights.map((record) =>
         record.id === nextEvent.overnightId
           ? { ...record, used: true, eventId: nextEvent.id }
