@@ -1,11 +1,9 @@
-import { format, parseISO, subWeeks } from "date-fns";
 import { isValidDateString } from "@/lib/discharge";
 import type {
   AppData,
   Event,
   Leave,
   LeaveEventType,
-  PerformanceOvernight,
   RewardLeave,
 } from "@/types";
 
@@ -17,10 +15,6 @@ type Usage =
 export type EventMutationResult =
   | { data: AppData; error?: never }
   | { data?: never; error: string };
-
-export interface SaveEventOptions {
-  performanceOvernight?: PerformanceOvernight;
-}
 
 function failure(error: string): EventMutationResult {
   return { error };
@@ -91,46 +85,10 @@ function validateEvent(event: Event, data: AppData): string | undefined {
   return undefined;
 }
 
-function releasePerformanceOvernight(
-  data: AppData,
-  event: Event,
-): Pick<AppData, "performanceOvernights" | "settings"> {
-  const linkedRecord = data.performanceOvernights.find(
-    (record) => record.id === event.overnightId || record.eventId === event.id,
-  );
-  if (!linkedRecord) {
-    return { performanceOvernights: data.performanceOvernights, settings: data.settings };
-  }
-
-  const performanceOvernights = data.performanceOvernights.map((record) =>
-    record.id === linkedRecord.id ? { ...record, used: false, eventId: undefined } : record,
-  );
-  let performanceOvernightBaseDate = data.settings.performanceOvernightBaseDate;
-  if (performanceOvernightBaseDate === linkedRecord.availableFrom) {
-    const previousDate = format(
-      subWeeks(parseISO(linkedRecord.availableFrom), linkedRecord.cycleWeeks),
-      "yyyy-MM-dd",
-    );
-    const latestUsedDate = performanceOvernights
-      .filter((record) => record.used && isValidDateString(record.availableFrom))
-      .map((record) => record.availableFrom)
-      .sort()
-      .at(-1);
-    performanceOvernightBaseDate =
-      latestUsedDate && latestUsedDate > previousDate ? latestUsedDate : previousDate;
-  }
-
-  return {
-    performanceOvernights,
-    settings: { ...data.settings, performanceOvernightBaseDate },
-  };
-}
-
 function applyEventChange(
   data: AppData,
   previousEvent: Event | undefined,
   nextEvent: Event | undefined,
-  options: SaveEventOptions = {},
 ): EventMutationResult {
   const validationError = nextEvent ? validateEvent(nextEvent, data) : undefined;
   if (validationError) return failure(validationError);
@@ -180,68 +138,12 @@ function applyEventChange(
     return failure("기타 휴가 사용일수가 부여량을 초과합니다.");
   }
 
-  if (nextEvent?.overnightId) {
-    if (nextEvent.type !== "OVERNIGHT") {
-      return failure("성과제외박은 외박 일정에만 연결할 수 있습니다.");
-    }
-    const linkedRecord =
-      options.performanceOvernight?.id === nextEvent.overnightId
-        ? options.performanceOvernight
-        : data.performanceOvernights.find((record) => record.id === nextEvent.overnightId);
-    if (!linkedRecord) return failure("연결할 성과제외박을 찾을 수 없습니다.");
-    if (linkedRecord.used && linkedRecord.eventId !== nextEvent.id) {
-      return failure("이미 다른 일정에서 사용 중인 성과제외박입니다.");
-    }
-  }
-
-  let nextData: AppData = {
+  const nextData: AppData = {
     ...data,
     regularLeaveUsedDays,
     rewardLeaves: adjustedRewardLeaves,
     leaves: adjustedLeaves,
   };
-
-  if (previousEvent?.overnightId && previousEvent.overnightId !== nextEvent?.overnightId) {
-    const released = releasePerformanceOvernight(nextData, previousEvent);
-    nextData = { ...nextData, ...released };
-  }
-
-  const newPerformanceOvernight = options.performanceOvernight;
-  if (newPerformanceOvernight) {
-    if (newPerformanceOvernight.eventId !== nextEvent?.id || !newPerformanceOvernight.used) {
-      return failure("성과제외박 정보가 올바르지 않습니다.");
-    }
-    if (nextData.performanceOvernights.some((record) => record.id === newPerformanceOvernight.id)) {
-      return failure("이미 등록된 성과제외박입니다.");
-    }
-    nextData = {
-      ...nextData,
-      settings: {
-        ...nextData.settings,
-        performanceOvernightBaseDate: newPerformanceOvernight.availableFrom,
-      },
-      performanceOvernights: [...nextData.performanceOvernights, newPerformanceOvernight],
-    };
-  } else if (nextEvent?.overnightId) {
-    const linkedRecord = nextData.performanceOvernights.find(
-      (record) => record.id === nextEvent.overnightId,
-    );
-    const isNewUsage = previousEvent?.overnightId !== nextEvent.overnightId;
-    nextData = {
-      ...nextData,
-      settings: isNewUsage && linkedRecord
-        ? {
-            ...nextData.settings,
-            performanceOvernightBaseDate: linkedRecord.availableFrom,
-          }
-        : nextData.settings,
-      performanceOvernights: nextData.performanceOvernights.map((record) =>
-        record.id === nextEvent.overnightId
-          ? { ...record, used: true, eventId: nextEvent.id }
-          : record,
-      ),
-    };
-  }
 
   const events = nextEvent
     ? previousEvent
@@ -255,7 +157,6 @@ function applyEventChange(
 export function saveEvent(
   data: AppData,
   event: Event,
-  options: SaveEventOptions = {},
 ): EventMutationResult {
   const previousEvent = data.events.find((current) => current.id === event.id);
   const now = new Date().toISOString();
@@ -267,7 +168,7 @@ export function saveEvent(
     updatedAt: now,
     createdAt: previousEvent?.createdAt ?? event.createdAt ?? now,
   };
-  return applyEventChange(data, previousEvent, savedEvent, options);
+  return applyEventChange(data, previousEvent, savedEvent);
 }
 
 export function deleteEvent(data: AppData, eventId: string): EventMutationResult {

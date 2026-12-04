@@ -2,12 +2,21 @@
 
 import { useState, type FormEvent } from "react";
 import { format, parseISO } from "date-fns";
-import { CalendarDays, ChevronDown, Clock3, Pencil, Plus, Trash2, X } from "lucide-react";
+import {
+  BedDouble,
+  CalendarDays,
+  ChevronDown,
+  Clock3,
+  Pencil,
+  Plus,
+  Trash2,
+  X,
+} from "lucide-react";
 import { useAppData } from "@/hooks/use-app-data";
 import { deleteEvent, saveEvent } from "@/lib/events";
 import { calculateNextPerformanceOvernight } from "@/lib/leave";
 import { isValidDateString } from "@/lib/discharge";
-import type { Event, EventStatus, EventType, LeaveEventType, PerformanceOvernight } from "@/types";
+import type { Event, EventStatus, EventType, LeaveEventType } from "@/types";
 
 type EventDraft = {
   title: string;
@@ -22,7 +31,6 @@ type EventDraft = {
   leaveDays: string;
   leaveId: string;
   rewardLeaveId: string;
-  usePerformanceOvernight: boolean;
 };
 
 const inputClassName =
@@ -63,7 +71,6 @@ function createEmptyDraft(): EventDraft {
     leaveDays: "",
     leaveId: "",
     rewardLeaveId: "",
-    usePerformanceOvernight: false,
   };
 }
 
@@ -109,7 +116,6 @@ function draftFromEvent(event: Event): EventDraft {
     leaveDays: event.leaveDays === undefined ? "" : String(event.leaveDays),
     leaveId: event.leaveId ?? "",
     rewardLeaveId: event.rewardLeaveId ?? "",
-    usePerformanceOvernight: Boolean(event.overnightId),
   };
 }
 
@@ -129,17 +135,6 @@ export default function EventsPage() {
   );
   const editingEvent = editingId
     ? data.events.find((event) => event.id === editingId)
-    : undefined;
-  const editingOvernight = editingEvent?.overnightId
-    ? data.performanceOvernights.find(
-        (overnight) => overnight.id === editingEvent.overnightId,
-      )
-    : undefined;
-  const availablePerformanceOvernight = nextPerformanceDate
-    ? data.performanceOvernights.find(
-        (overnight) =>
-          !overnight.used && overnight.availableFrom === nextPerformanceDate,
-      )
     : undefined;
   const availableOtherLeaves = data.leaves.filter((leave) => leave.category === "OTHER");
   const sortedEvents = [...data.events].sort((first, second) =>
@@ -169,28 +164,7 @@ export default function EventsPage() {
   function handleSubmit(formEvent: FormEvent<HTMLFormElement>) {
     formEvent.preventDefault();
     const currentEvent = editingEvent;
-    const availabilityDate =
-      editingOvernight?.availableFrom ?? nextPerformanceDate;
-    const isNewUsage = !currentEvent?.overnightId;
-    if (
-      draft.type === "OVERNIGHT" &&
-      draft.usePerformanceOvernight &&
-      availabilityDate &&
-      (isNewUsage || draft.startDate !== currentEvent?.startDate) &&
-      draft.startDate < availabilityDate
-    ) {
-      setFormError(`성과제외박은 가능일인 ${formatEventDate(availabilityDate)} 이후 일정에만 연결할 수 있습니다.`);
-      return;
-    }
-
     const eventId = editingId ?? crypto.randomUUID();
-    const performanceDate = draft.usePerformanceOvernight
-      ? nextPerformanceDate ?? draft.startDate
-      : null;
-
-    const overnightId = draft.type === "OVERNIGHT" && draft.usePerformanceOvernight
-      ? currentEvent?.overnightId ?? availablePerformanceOvernight?.id ?? crypto.randomUUID()
-      : undefined;
     const now = new Date().toISOString();
     const event: Event = {
       id: eventId,
@@ -206,32 +180,14 @@ export default function EventsPage() {
       rewardLeaveId: draft.type === "LEAVE" && draft.leaveType === "REWARD"
         ? draft.rewardLeaveId
         : undefined,
-      overnightId,
+      overnightId: draft.type === "OVERNIGHT" ? currentEvent?.overnightId : undefined,
       proposer: draft.proposer,
       description: draft.description,
       createdAt: currentEvent?.createdAt ?? now,
       updatedAt: now,
     };
 
-    let performanceOvernight: PerformanceOvernight | undefined;
-    if (
-      overnightId &&
-      performanceDate &&
-      !currentEvent?.overnightId &&
-      !availablePerformanceOvernight
-    ) {
-      performanceOvernight = {
-        id: overnightId,
-        availableFrom: performanceDate,
-        cycleWeeks: data.settings.performanceOvernightCycleWeeks,
-        durationNights: data.settings.performanceOvernightNights,
-        durationDays: data.settings.performanceOvernightDays,
-        used: true,
-        eventId,
-      };
-    }
-
-    const result = saveEvent(data, event, { performanceOvernight });
+    const result = saveEvent(data, event);
     if (!result.data) {
       setFormError(result.error);
       return;
@@ -276,6 +232,25 @@ export default function EventsPage() {
       {isFormOpen && (
         <form onSubmit={handleSubmit} className="space-y-4 border-y border-border py-5">
           <h2 className="font-semibold">{editingId ? "일정 수정" : "일정 추가"}</h2>
+          <div className="flex items-start gap-3 rounded-md bg-accent px-4 py-3 text-accent-foreground">
+            <BedDouble aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+            <div className="text-sm">
+              <p className="font-medium">성과제외박 주기</p>
+              {nextPerformanceDate ? (
+                <p className="mt-1">
+                  다음 가능일 {formatEventDate(nextPerformanceDate)}
+                  {" · "}
+                  {data.settings.performanceOvernightNights}박 {data.settings.performanceOvernightDays}일
+                  {" · "}
+                  {data.settings.performanceOvernightCycleWeeks}주 주기
+                </p>
+              ) : (
+                <p className="mt-1">
+                  기준일이 없습니다. 설정 탭에서 기준일을 입력하면 다음 가능일을 확인할 수 있습니다.
+                </p>
+              )}
+            </div>
+          </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="space-y-2 text-sm font-medium sm:col-span-2">
               제목
@@ -299,7 +274,6 @@ export default function EventsPage() {
                     ...draft,
                     type,
                     status: type === "PROPOSAL" && draft.status === "CONFIRMED" ? "PROPOSED" : draft.status,
-                    usePerformanceOvernight: type === "OVERNIGHT" && draft.usePerformanceOvernight,
                   });
                 }}
                 className={inputClassName}
@@ -327,13 +301,6 @@ export default function EventsPage() {
               <input
                 required
                 type="date"
-                min={
-                  draft.type === "OVERNIGHT" &&
-                  draft.usePerformanceOvernight &&
-                  !editingEvent?.overnightId
-                    ? nextPerformanceDate ?? undefined
-                    : undefined
-                }
                 value={draft.startDate}
                 disabled={!isReady}
                 onChange={(event) => setDraft({ ...draft, startDate: event.target.value })}
@@ -451,29 +418,6 @@ export default function EventsPage() {
             </fieldset>
           )}
 
-          {draft.type === "OVERNIGHT" && (
-            <fieldset className="space-y-3 rounded-md bg-muted/50 p-4">
-              <legend className="px-1 text-sm font-semibold">외박 연결</legend>
-              <label className="flex min-h-11 items-center gap-3 text-sm">
-                <input
-                  type="checkbox"
-                  checked={draft.usePerformanceOvernight}
-                  disabled={!isReady}
-                  onChange={(event) => setDraft({ ...draft, usePerformanceOvernight: event.target.checked })}
-                  className="size-4 accent-primary"
-                />
-                성과제외박 사용 처리
-              </label>
-              {draft.usePerformanceOvernight && (
-                <p className="text-xs text-muted-foreground">
-                  {nextPerformanceDate
-                    ? `다음 가능일 ${format(parseISO(nextPerformanceDate), "yyyy.MM.dd")} · ${data.settings.performanceOvernightNights}박 ${data.settings.performanceOvernightDays}일 · 저장 시 해당 회차를 사용 처리합니다.`
-                    : "기준일이 설정되지 않아 이 일정 시작일을 기준으로 주기를 시작합니다."}
-                </p>
-              )}
-            </fieldset>
-          )}
-
           <label className="block space-y-2 text-sm font-medium">
             설명 <span className="font-normal text-muted-foreground">(선택)</span>
             <textarea
@@ -547,7 +491,6 @@ export default function EventsPage() {
                         {event.startTime && <span className="inline-flex items-center gap-1"><Clock3 aria-hidden="true" className="size-3" />{event.startTime}</span>}
                       </p>
                       {connection && <p className="mt-1 text-sm text-primary">{connection}{event.leaveDays ? ` · ${event.leaveDays}일` : ""}</p>}
-                      {event.overnightId && <p className="mt-1 text-sm text-accent-foreground">성과제외박 사용</p>}
                       {event.proposer && <p className="mt-1 text-sm text-muted-foreground">제안자 · {event.proposer}</p>}
                       {event.description && <p className="mt-2 whitespace-pre-wrap break-words text-sm text-muted-foreground">{event.description}</p>}
                     </div>

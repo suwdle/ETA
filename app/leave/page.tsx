@@ -472,45 +472,15 @@ export default function LeavePage() {
             </button>
           </div>
           <div id="overnight-content" hidden={!expandedSections.overnight}>
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-md bg-muted/50 p-4">
-              <p className="text-sm text-muted-foreground">
-                성과제외박은 일정 탭에서 외박 일정에 연결해 등록합니다.
-              </p>
+            <div className="mt-4 flex justify-end">
               <Link
                 href="/events"
                 className="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-md border border-border px-3 text-sm font-medium hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
               >
                 <Plus aria-hidden="true" className="size-4" />
-                외박 일정 등록
+                외박 일정 추가
               </Link>
             </div>
-            <ul className="mt-4 divide-y divide-border">
-              {data.performanceOvernights.map((overnight) => {
-                const linkedEvent = data.events.find((event) => event.id === overnight.eventId);
-                const eventDate = linkedEvent?.startDate ?? overnight.availableFrom;
-                return (
-                  <li key={overnight.id} className="py-3">
-                    <p className="text-sm font-medium">
-                      {overnight.used ? "사용" : "미사용"} · {formatDisplayDate(eventDate)}
-                    </p>
-                    {linkedEvent && overnight.availableFrom !== linkedEvent.startDate && (
-                      <p className="mt-1 text-xs text-muted-foreground">
-                        가능일 · {formatDisplayDate(overnight.availableFrom)}
-                      </p>
-                    )}
-                    {linkedEvent && (
-                      <p className="mt-1 text-sm text-muted-foreground">
-                        일정 연결 · {linkedEvent.title} ({formatDisplayDate(linkedEvent.startDate)}–{formatDisplayDate(linkedEvent.endDate)})
-                      </p>
-                    )}
-                    {overnight.memo && <p className="mt-1 text-sm text-muted-foreground">{overnight.memo}</p>}
-                  </li>
-                );
-              })}
-              {data.performanceOvernights.length === 0 && (
-                <li className="py-5 text-center text-sm text-muted-foreground">등록된 사용 기록이 없습니다.</li>
-              )}
-            </ul>
           </div>
         </section>
 
