@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { REWARD_LEAVE_MAX_DAYS } from "@/data/defaults";
+import { PixelIcon } from "@/components/pixel-icon";
 import { useAppData } from "@/hooks/use-app-data";
 import {
   calculateNextPerformanceOvernight,
@@ -401,13 +402,12 @@ export default function LeavePage() {
 
   return (
     <section aria-labelledby="leave-title" className="space-y-8">
-      <header className="flex items-start gap-4 border-b-2 border-[#cfd6dc] pb-4">
+      <header className="flex items-center gap-4 border-b-2 border-[#cfd6dc] pb-4">
         <span className="grid size-12 shrink-0 place-items-center rounded-md border-2 border-foreground bg-accent text-accent-foreground shadow-[2px_2px_0_var(--foreground)]">
-          <Umbrella aria-hidden="true" className="size-6" />
+          <PixelIcon name="leave" className="size-6" />
         </span>
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-primary">Time Off / 04</p>
-          <h1 id="leave-title" className="mt-1 text-3xl font-black">휴가</h1>
+          <h1 id="leave-title" className="pixel-outline-title text-3xl font-black">휴가</h1>
         </div>
       </header>
 

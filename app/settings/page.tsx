@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { CalendarDays, Save } from "lucide-react";
+import { Save } from "lucide-react";
+import { PixelIcon } from "@/components/pixel-icon";
 import { useAppData } from "@/hooks/use-app-data";
 import { isValidDateString } from "@/lib/discharge";
 
@@ -104,16 +105,14 @@ export default function SettingsPage() {
 
   return (
     <section aria-labelledby="settings-title" className="space-y-8">
-      <header className="flex items-start gap-4 border-b-2 border-[#cfd6dc] pb-4">
+      <header className="flex items-center gap-4 border-b-2 border-[#cfd6dc] pb-4">
         <span className="grid size-12 shrink-0 place-items-center rounded-md border-2 border-foreground bg-accent text-accent-foreground shadow-[2px_2px_0_var(--foreground)]">
-          <CalendarDays aria-hidden="true" className="size-6" />
+          <PixelIcon name="settings" className="size-6" />
         </span>
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-primary">Settings / 05</p>
-          <h1 id="settings-title" className="mt-1 text-3xl font-black">
-            복무 정보
+          <h1 id="settings-title" className="pixel-outline-title text-3xl font-black">
+            설정
           </h1>
-          <p className="mt-1 text-sm text-muted-foreground">입대일과 전역일</p>
         </div>
       </header>
 

@@ -16,6 +16,7 @@ import {
   subMonths,
 } from "date-fns";
 import { ko } from "date-fns/locale";
+import { PixelIcon } from "@/components/pixel-icon";
 import {
   BedDouble,
   CalendarDays,
@@ -161,13 +162,12 @@ export default function CalendarPage() {
 
   return (
     <section aria-labelledby="calendar-title" className="space-y-5">
-      <header className="flex items-start gap-4 border-b-2 border-[#cfd6dc] pb-4">
+      <header className="flex items-center gap-4 border-b-2 border-[#cfd6dc] pb-4">
         <span className="grid size-12 shrink-0 place-items-center rounded-md border-2 border-foreground bg-accent text-accent-foreground shadow-[2px_2px_0_var(--foreground)]">
-          <CalendarDays aria-hidden="true" className="size-6" />
+          <PixelIcon name="calendar" className="size-6" />
         </span>
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-primary">Monthly View / 02</p>
-          <h1 id="calendar-title" className="mt-1 text-3xl font-black">캘린더</h1>
+          <h1 id="calendar-title" className="pixel-outline-title text-3xl font-black">캘린더</h1>
         </div>
       </header>
 

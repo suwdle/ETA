@@ -5,6 +5,7 @@ import { format } from "date-fns";
 import { ArrowRight, Clock3 } from "lucide-react";
 import { useAppData } from "@/hooks/use-app-data";
 import { DDayCard } from "@/components/dashboard/dday-card";
+import { PixelIcon } from "@/components/pixel-icon";
 import { isValidDateString } from "@/lib/discharge";
 
 function getEventTypeLabel(type: string): string {
@@ -31,10 +32,12 @@ export default function Home() {
 
   return (
     <div className="space-y-8">
-      <header className="flex items-end justify-between gap-4 border-b-2 border-[#cfd6dc] pb-4">
-        <div>
-          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-primary">Dashboard / 01</p>
-          <h1 className="mt-2 text-3xl font-black">홈</h1>
+      <header className="flex items-center justify-between gap-4 border-b-2 border-[#cfd6dc] pb-4">
+        <div className="flex items-center gap-4">
+          <span className="grid size-12 shrink-0 place-items-center rounded-md border-2 border-foreground bg-accent text-accent-foreground shadow-[2px_2px_0_var(--foreground)]">
+            <PixelIcon name="home" className="size-6" />
+          </span>
+          <h1 className="pixel-outline-title text-3xl font-black">홈</h1>
         </div>
         <span className="border border-foreground bg-card px-2 py-1 text-xs font-bold tabular-nums">
           {todayLabel}

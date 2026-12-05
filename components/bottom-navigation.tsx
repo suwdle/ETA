@@ -69,11 +69,11 @@ export function BottomNavigation() {
               key={href}
               href={href}
               aria-current={isActive ? "page" : undefined}
-              className={`flex min-h-14 flex-col items-center justify-center gap-1 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-ring ${
+              className={`group flex min-h-14 flex-col items-center justify-center gap-1 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-ring ${
                 isActive ? "text-foreground" : "text-muted-foreground hover:text-foreground"
               }`}
             >
-              <PixelIcon name={icon} className={`size-6 ${isActive ? "text-white" : ""}`} />
+              <PixelIcon name={icon} className={`size-6 ${isActive ? "text-white" : "group-hover:text-white"}`} />
               <span className={isActive ? "rounded-sm bg-accent px-2 py-0.5 text-accent-foreground" : "px-2 py-0.5"}>
                 {label}
               </span>

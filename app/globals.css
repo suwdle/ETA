@@ -141,16 +141,11 @@
       "Apple SD Gothic Neo",
       "Malgun Gothic",
       sans-serif;
-    background-image:
-      linear-gradient(rgba(100, 204, 225, 0.24) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(100, 204, 225, 0.24) 1px, transparent 1px),
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='520' height='380' viewBox='0 0 520 380' shape-rendering='crispEdges'%3E%3Cg fill='%23cfd6dc'%3E%3Crect x='36' y='68' width='72' height='24'/%3E%3Crect x='60' y='44' width='72' height='24'/%3E%3Crect x='108' y='56' width='48' height='36'/%3E%3Crect x='24' y='80' width='132' height='24'/%3E%3Crect x='312' y='244' width='84' height='24'/%3E%3Crect x='336' y='220' width='72' height='24'/%3E%3Crect x='384' y='232' width='48' height='36'/%3E%3Crect x='300' y='256' width='132' height='24'/%3E%3Crect x='188' y='140' width='48' height='16'/%3E%3Crect x='200' y='124' width='36' height='16'/%3E%3Crect x='224' y='136' width='36' height='20'/%3E%3C/g%3E%3C/svg%3E"),
-      radial-gradient(
-        oklch(0.35 0.035 180 / 0.08) 0.7px,
-        transparent 0.7px
-      );
-    background-size: 24px 24px, 24px 24px, 520px 380px, 22px 22px;
-    background-repeat: repeat, repeat, repeat, repeat;
+    background-image: url("/pixel-sky.svg");
+    background-size: cover;
+    background-position: center top;
+    background-attachment: fixed;
+    background-repeat: no-repeat;
   }
   html {
     @apply font-sans;
@@ -164,4 +159,16 @@
     color: var(--accent-foreground);
     background: var(--accent);
   }
+}
+
+.pixel-outline-text {
+  color: #fff;
+  -webkit-text-stroke: 2.5px #000;
+  paint-order: stroke fill;
+}
+
+.pixel-outline-title {
+  color: #fff;
+  -webkit-text-stroke: 5px #000;
+  paint-order: stroke fill;
 }

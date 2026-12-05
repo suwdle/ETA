@@ -4,7 +4,6 @@ import { useState, type FormEvent } from "react";
 import { format, parseISO } from "date-fns";
 import {
   BedDouble,
-  CalendarDays,
   ChevronDown,
   Clock3,
   Pencil,
@@ -12,6 +11,7 @@ import {
   Trash2,
   X,
 } from "lucide-react";
+import { PixelIcon } from "@/components/pixel-icon";
 import { useAppData } from "@/hooks/use-app-data";
 import { deleteEvent, saveEvent } from "@/lib/events";
 import { calculateNextPerformanceOvernight } from "@/lib/leave";
@@ -210,14 +210,13 @@ export default function EventsPage() {
 
   return (
     <section aria-labelledby="events-title" className="space-y-6">
-      <header className="flex items-start justify-between gap-3 border-b-2 border-[#cfd6dc] pb-4">
-        <div className="flex items-start gap-4">
+      <header className="flex items-center justify-between gap-3 border-b-2 border-[#cfd6dc] pb-4">
+        <div className="flex items-center gap-4">
           <span className="grid size-12 shrink-0 place-items-center rounded-md border-2 border-foreground bg-accent text-accent-foreground shadow-[2px_2px_0_var(--foreground)]">
-            <CalendarDays aria-hidden="true" className="size-6" />
+            <PixelIcon name="events" className="size-6" />
           </span>
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-primary">Personal Agenda / 03</p>
-            <h1 id="events-title" className="mt-1 text-3xl font-black">일정</h1>
+            <h1 id="events-title" className="pixel-outline-title text-3xl font-black">일정</h1>
           </div>
         </div>
         <button
