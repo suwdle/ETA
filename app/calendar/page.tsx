@@ -161,7 +161,7 @@ export default function CalendarPage() {
 
   return (
     <section aria-labelledby="calendar-title" className="space-y-5">
-      <header className="flex items-start gap-4 border-b-2 border-foreground pb-4">
+      <header className="flex items-start gap-4 border-b-2 border-[#cfd6dc] pb-4">
         <span className="grid size-12 shrink-0 place-items-center rounded-md border-2 border-foreground bg-accent text-accent-foreground shadow-[2px_2px_0_var(--foreground)]">
           <CalendarDays aria-hidden="true" className="size-6" />
         </span>
@@ -230,7 +230,7 @@ export default function CalendarPage() {
         hidden={!isCalendarExpanded}
         className="overflow-hidden rounded-xl border-2 border-foreground bg-card shadow-[3px_3px_0_var(--foreground)]"
       >
-        <div role="row" className="grid grid-cols-7 border-b border-foreground/30 bg-secondary py-1 text-center text-xs font-bold text-secondary-foreground">
+        <div role="row" className="grid grid-cols-7 border-b border-[#cfd6dc] bg-secondary py-1 text-center text-xs font-bold text-secondary-foreground">
           {weekdays.map((weekday) => (
             <div key={weekday} role="columnheader" className="py-1">{weekday}</div>
           ))}

@@ -15,7 +15,7 @@ export function DDayCard({ dischargeDate, isReady }: DDayCardProps) {
     <section
       aria-labelledby="dday-title"
       aria-busy={!isReady}
-      className="relative isolate overflow-hidden rounded-xl border-2 border-foreground bg-primary px-6 py-7 text-primary-foreground shadow-[4px_4px_0_var(--foreground)] sm:px-8 sm:py-9"
+      className="relative isolate overflow-hidden rounded-sm border-4 border-black bg-[#aa89e2] px-6 py-7 text-primary-foreground shadow-[6px_6px_0_#494493,-3px_-3px_0_#514bb3,3px_-3px_0_#8b71d1,-3px_3px_0_#8b71d1] sm:px-8 sm:py-9"
     >
       <span
         aria-hidden="true"

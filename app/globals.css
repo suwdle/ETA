@@ -57,8 +57,8 @@
 }
 
 :root {
-  --background: oklch(0.975 0.018 96);
-  --foreground: oklch(0.22 0.03 230);
+  --background: #b0cfe3;
+  --foreground: #000;
   --card: oklch(0.995 0.008 96);
   --card-foreground: oklch(0.22 0.03 230);
   --popover: oklch(0.995 0.008 96);
@@ -69,14 +69,14 @@
   --secondary-foreground: oklch(0.25 0.045 225);
   --muted: oklch(0.945 0.018 96);
   --muted-foreground: oklch(0.47 0.025 230);
-  --accent: oklch(0.9 0.145 108);
-  --accent-foreground: oklch(0.22 0.035 210);
+  --accent: #17a9ac;
+  --accent-foreground: oklch(0.985 0.01 96);
   --destructive: oklch(0.53 0.2 27);
-  --border: oklch(0.82 0.025 96);
-  --input: oklch(0.82 0.025 96);
+  --border: #000;
+  --input: #000;
   --ring: oklch(0.56 0.13 175);
   --chart-1: oklch(0.31 0.075 178);
-  --chart-2: oklch(0.7 0.15 108);
+  --chart-2: #17a9ac;
   --chart-3: oklch(0.66 0.13 220);
   --chart-4: oklch(0.69 0.14 35);
   --chart-5: oklch(0.58 0.12 300);
@@ -85,9 +85,9 @@
   --sidebar-foreground: oklch(0.22 0.03 230);
   --sidebar-primary: oklch(0.31 0.075 178);
   --sidebar-primary-foreground: oklch(0.985 0.01 96);
-  --sidebar-accent: oklch(0.9 0.145 108);
-  --sidebar-accent-foreground: oklch(0.22 0.035 210);
-  --sidebar-border: oklch(0.82 0.025 96);
+  --sidebar-accent: #17a9ac;
+  --sidebar-accent-foreground: oklch(0.985 0.01 96);
+  --sidebar-border: #000;
   --sidebar-ring: oklch(0.56 0.13 175);
 }
 
@@ -104,8 +104,8 @@
   --secondary-foreground: oklch(0.94 0.018 100);
   --muted: oklch(0.27 0.025 230);
   --muted-foreground: oklch(0.72 0.025 210);
-  --accent: oklch(0.8 0.15 110);
-  --accent-foreground: oklch(0.2 0.035 225);
+  --accent: #17a9ac;
+  --accent-foreground: oklch(0.985 0.01 96);
   --destructive: oklch(0.704 0.191 22.216);
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
@@ -132,6 +132,7 @@
   body {
     @apply bg-background text-foreground;
     font-family:
+      var(--font-press-start-2p),
       "ITC Avant Garde Gothic",
       "Avant Garde Gothic",
       "Century Gothic",
@@ -140,11 +141,16 @@
       "Apple SD Gothic Neo",
       "Malgun Gothic",
       sans-serif;
-    background-image: radial-gradient(
-      oklch(0.35 0.035 180 / 0.08) 0.7px,
-      transparent 0.7px
-    );
-    background-size: 22px 22px;
+    background-image:
+      linear-gradient(rgba(100, 204, 225, 0.24) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(100, 204, 225, 0.24) 1px, transparent 1px),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='520' height='380' viewBox='0 0 520 380' shape-rendering='crispEdges'%3E%3Cg fill='%23cfd6dc'%3E%3Crect x='36' y='68' width='72' height='24'/%3E%3Crect x='60' y='44' width='72' height='24'/%3E%3Crect x='108' y='56' width='48' height='36'/%3E%3Crect x='24' y='80' width='132' height='24'/%3E%3Crect x='312' y='244' width='84' height='24'/%3E%3Crect x='336' y='220' width='72' height='24'/%3E%3Crect x='384' y='232' width='48' height='36'/%3E%3Crect x='300' y='256' width='132' height='24'/%3E%3Crect x='188' y='140' width='48' height='16'/%3E%3Crect x='200' y='124' width='36' height='16'/%3E%3Crect x='224' y='136' width='36' height='20'/%3E%3C/g%3E%3C/svg%3E"),
+      radial-gradient(
+        oklch(0.35 0.035 180 / 0.08) 0.7px,
+        transparent 0.7px
+      );
+    background-size: 24px 24px, 24px 24px, 520px 380px, 22px 22px;
+    background-repeat: repeat, repeat, repeat, repeat;
   }
   html {
     @apply font-sans;

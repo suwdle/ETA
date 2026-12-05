@@ -1,11 +1,19 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
+import { Press_Start_2P } from "next/font/google";
 import { Plane } from "lucide-react";
 import { AuthActions } from "@/components/auth/auth-actions";
 import { BottomNavigation } from "@/components/bottom-navigation";
 import { DataSyncStatus } from "@/components/data-sync-status";
 import { AppDataProvider } from "@/hooks/use-app-data";
 import "./globals.css";
+
+const pressStart2P = Press_Start_2P({
+  weight: "400",
+  subsets: ["latin"],
+  variable: "--font-press-start-2p",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: "ETA | Essential Timetable for Airforce",
@@ -19,10 +27,10 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
-    <html lang="ko" className="h-full antialiased">
+    <html lang="ko" className={`h-full antialiased ${pressStart2P.variable}`}>
       <body className="min-h-svh bg-background text-foreground">
-        <div className="mx-auto flex min-h-svh w-full max-w-3xl flex-col border-x border-foreground/10 bg-background/90">
-          <header className="sticky top-0 z-20 border-b-2 border-foreground/90 bg-background/95 backdrop-blur">
+        <div className="mx-auto flex min-h-svh w-full max-w-3xl flex-col border-x border-[#cfd6dc] bg-background/90">
+          <header className="sticky top-0 z-20 border-b-2 border-[#cfd6dc] bg-background/95 backdrop-blur">
             <div className="mx-auto flex h-[4.5rem] max-w-3xl items-center gap-3 px-5 sm:px-8">
               <span className="grid size-10 place-items-center rounded-md border-2 border-foreground bg-accent text-accent-foreground shadow-[2px_2px_0_var(--foreground)]">
                 <Plane aria-hidden="true" className="size-5" />

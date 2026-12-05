@@ -210,7 +210,7 @@ export default function EventsPage() {
 
   return (
     <section aria-labelledby="events-title" className="space-y-6">
-      <header className="flex items-start justify-between gap-3 border-b-2 border-foreground pb-4">
+      <header className="flex items-start justify-between gap-3 border-b-2 border-[#cfd6dc] pb-4">
         <div className="flex items-start gap-4">
           <span className="grid size-12 shrink-0 place-items-center rounded-md border-2 border-foreground bg-accent text-accent-foreground shadow-[2px_2px_0_var(--foreground)]">
             <CalendarDays aria-hidden="true" className="size-6" />
@@ -452,7 +452,7 @@ export default function EventsPage() {
       )}
 
       <section aria-labelledby="event-list-title" className="rounded-xl border-2 border-foreground bg-card p-4 shadow-[3px_3px_0_var(--foreground)] sm:p-5">
-        <div className="flex items-center justify-between gap-3 border-b-2 border-foreground/30 pb-2">
+        <div className="flex items-center justify-between gap-3 border-b-2 border-[#cfd6dc] pb-2">
           <div>
             <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-primary">Event Log</p>
             <h2 id="event-list-title" className="mt-1 text-lg font-black">

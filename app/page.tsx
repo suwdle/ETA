@@ -31,12 +31,12 @@ export default function Home() {
 
   return (
     <div className="space-y-8">
-      <header className="flex items-end justify-between gap-4 border-b-2 border-foreground pb-4">
+      <header className="flex items-end justify-between gap-4 border-b-2 border-[#cfd6dc] pb-4">
         <div>
           <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-primary">Dashboard / 01</p>
           <h1 className="mt-2 text-3xl font-black">홈</h1>
         </div>
-        <span className="border border-foreground/30 bg-card px-2 py-1 text-xs font-bold tabular-nums">
+        <span className="border border-foreground bg-card px-2 py-1 text-xs font-bold tabular-nums">
           {todayLabel}
         </span>
       </header>

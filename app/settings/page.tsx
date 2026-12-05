@@ -104,7 +104,7 @@ export default function SettingsPage() {
 
   return (
     <section aria-labelledby="settings-title" className="space-y-8">
-      <header className="flex items-start gap-4 border-b-2 border-foreground pb-4">
+      <header className="flex items-start gap-4 border-b-2 border-[#cfd6dc] pb-4">
         <span className="grid size-12 shrink-0 place-items-center rounded-md border-2 border-foreground bg-accent text-accent-foreground shadow-[2px_2px_0_var(--foreground)]">
           <CalendarDays aria-hidden="true" className="size-6" />
         </span>
@@ -156,7 +156,7 @@ export default function SettingsPage() {
           )}
         </div>
 
-        <fieldset className="space-y-5 border-t-2 border-foreground/30 pt-5">
+        <fieldset className="space-y-5 border-t-2 border-[#cfd6dc] pt-5">
           <legend className="text-base font-semibold">휴가 기준</legend>
           <div className="space-y-2">
             <label htmlFor="regularLeaveDays" className="text-sm font-medium">
@@ -187,7 +187,7 @@ export default function SettingsPage() {
           )}
         </fieldset>
 
-        <fieldset className="space-y-5 border-t-2 border-foreground/30 pt-5">
+        <fieldset className="space-y-5 border-t-2 border-[#cfd6dc] pt-5">
           <legend className="text-base font-semibold">성과제외박</legend>
           <div className="grid gap-4 sm:grid-cols-3">
             <label htmlFor="performanceOvernightCycleWeeks" className="space-y-2 text-sm font-medium">

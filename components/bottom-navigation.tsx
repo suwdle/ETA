@@ -18,7 +18,7 @@ export function BottomNavigation() {
   if (pathname === "/login") return null;
 
   return (
-    <footer className="fixed inset-x-0 bottom-0 z-30 border-t-2 border-foreground/90 bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur">
+    <footer className="fixed inset-x-0 bottom-0 z-30 border-t-2 border-[#cfd6dc] bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur">
       <nav aria-label="주요 메뉴" className="mx-auto grid h-16 max-w-3xl grid-cols-5 px-1 sm:px-2">
         {navigationItems.map(({ href, label, icon: Icon }) => {
           const isActive = href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
