@@ -105,7 +105,7 @@ export function LoginForm() {
       </div>
 
       <form className="space-y-3" onSubmit={submit}>
-        <label className="block space-y-1.5 text-sm font-medium" htmlFor="login-email">
+        <label className="block space-y-3 text-sm font-medium" htmlFor="login-email">
           이메일
           <input
             autoComplete="email"
@@ -118,7 +118,7 @@ export function LoginForm() {
           />
         </label>
 
-        <label className="block space-y-1.5 text-sm font-medium" htmlFor="login-password">
+        <label className="block space-y-3 text-sm font-medium" htmlFor="login-password">
           비밀번호
           <input
             autoComplete={isSignup ? "new-password" : "current-password"}
@@ -134,7 +134,7 @@ export function LoginForm() {
 
         {isSignup && (
           <label
-            className="block space-y-1.5 text-sm font-medium"
+            className="block space-y-3 text-sm font-medium"
             htmlFor="confirm-password"
           >
             비밀번호 확인

@@ -118,7 +118,7 @@ export default function SettingsPage() {
       </header>
 
       <form onSubmit={handleSubmit} className="max-w-lg space-y-6 rounded-xl border-2 border-foreground bg-card p-4 shadow-[3px_3px_0_var(--foreground)] sm:p-5">
-        <div className="space-y-2">
+        <div className="space-y-3">
           <label htmlFor="serviceStartDate" className="text-sm font-medium">
             입대일 <span className="text-muted-foreground">(선택)</span>
           </label>
@@ -133,7 +133,7 @@ export default function SettingsPage() {
           />
         </div>
 
-        <div className="space-y-2">
+        <div className="space-y-3">
           <label htmlFor="dischargeDate" className="text-sm font-medium">
             전역일 <span aria-hidden="true" className="text-destructive">*</span>
           </label>
@@ -158,7 +158,7 @@ export default function SettingsPage() {
 
         <fieldset className="space-y-5 border-t-2 border-[#cfd6dc] pt-5">
           <legend className="text-base font-semibold">휴가 기준</legend>
-          <div className="space-y-2">
+          <div className="space-y-3">
             <label htmlFor="regularLeaveDays" className="text-sm font-medium">
               정기휴가 총일수
             </label>
@@ -190,7 +190,7 @@ export default function SettingsPage() {
         <fieldset className="space-y-5 border-t-2 border-[#cfd6dc] pt-5">
           <legend className="text-base font-semibold">성과제외박</legend>
           <div className="grid gap-4 sm:grid-cols-3">
-            <label htmlFor="performanceOvernightCycleWeeks" className="space-y-2 text-sm font-medium">
+            <label htmlFor="performanceOvernightCycleWeeks" className="space-y-3 text-sm font-medium">
               주기 (주)
               <input
                 id="performanceOvernightCycleWeeks"
@@ -206,7 +206,7 @@ export default function SettingsPage() {
                 className="h-12 w-full rounded-md border border-input bg-background px-3 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
               />
             </label>
-            <label htmlFor="performanceOvernightNights" className="space-y-2 text-sm font-medium">
+            <label htmlFor="performanceOvernightNights" className="space-y-3 text-sm font-medium">
               숙박 (박)
               <input
                 id="performanceOvernightNights"
@@ -222,7 +222,7 @@ export default function SettingsPage() {
                 className="h-12 w-full rounded-md border border-input bg-background px-3 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
               />
             </label>
-            <label htmlFor="performanceOvernightDays" className="space-y-2 text-sm font-medium">
+            <label htmlFor="performanceOvernightDays" className="space-y-3 text-sm font-medium">
               기간 (일)
               <input
                 id="performanceOvernightDays"
@@ -239,7 +239,7 @@ export default function SettingsPage() {
               />
             </label>
           </div>
-          <div className="space-y-2">
+          <div className="space-y-3">
             <label htmlFor="performanceOvernightBaseDate" className="text-sm font-medium">
               성과제외박 기준일
             </label>

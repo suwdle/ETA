@@ -313,7 +313,7 @@ export default function LeavePage() {
     return (
       <form onSubmit={onSubmit} className="mt-4 space-y-4 rounded-md border border-border p-4">
         <div className="grid gap-4 sm:grid-cols-2">
-          <label className="space-y-2 text-sm font-medium">
+          <label className="space-y-3 text-sm font-medium">
             이름
             <input
               required
@@ -323,7 +323,7 @@ export default function LeavePage() {
               className={inputClassName}
             />
           </label>
-          <label className="space-y-2 text-sm font-medium">
+          <label className="space-y-3 text-sm font-medium">
             부여일수
             <input
               required
@@ -342,7 +342,7 @@ export default function LeavePage() {
               </span>
             )}
           </label>
-          <label className="space-y-2 text-sm font-medium">
+          <label className="space-y-3 text-sm font-medium">
             사용일수
             <input
               required
@@ -355,7 +355,7 @@ export default function LeavePage() {
               className={inputClassName}
             />
           </label>
-          <label className="space-y-2 text-sm font-medium">
+          <label className="space-y-3 text-sm font-medium">
             부여일
             <input
               required
@@ -367,7 +367,7 @@ export default function LeavePage() {
             />
           </label>
         </div>
-        <label className="block space-y-2 text-sm font-medium">
+        <label className="block space-y-3 text-sm font-medium">
           메모
           <textarea
             rows={2}
@@ -512,7 +512,7 @@ export default function LeavePage() {
           </div>
           <div id="regular-content" hidden={!expandedSections.regular}>
             <form onSubmit={saveRegularUsage} className="mt-4 flex flex-wrap items-end gap-3">
-              <label htmlFor="regularUsage" className="min-w-40 flex-1 space-y-2 text-sm font-medium">
+              <label htmlFor="regularUsage" className="min-w-40 flex-1 space-y-3 text-sm font-medium">
                 사용일수
                 <input
                   id="regularUsage"

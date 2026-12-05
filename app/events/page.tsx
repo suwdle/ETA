@@ -253,7 +253,7 @@ export default function EventsPage() {
             </div>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
-            <label className="space-y-2 text-sm font-medium sm:col-span-2">
+            <label className="space-y-3 text-sm font-medium sm:col-span-2">
               제목
               <input
                 required
@@ -264,7 +264,7 @@ export default function EventsPage() {
                 className={inputClassName}
               />
             </label>
-            <label className="space-y-2 text-sm font-medium">
+            <label className="space-y-3 text-sm font-medium">
               종류
               <select
                 value={draft.type}
@@ -284,7 +284,7 @@ export default function EventsPage() {
                 ))}
               </select>
             </label>
-            <label className="space-y-2 text-sm font-medium">
+            <label className="space-y-3 text-sm font-medium">
               상태
               <select
                 value={draft.status}
@@ -297,7 +297,7 @@ export default function EventsPage() {
                 ))}
               </select>
             </label>
-            <label className="space-y-2 text-sm font-medium">
+            <label className="space-y-3 text-sm font-medium">
               시작일
               <input
                 required
@@ -308,7 +308,7 @@ export default function EventsPage() {
                 className={inputClassName}
               />
             </label>
-            <label className="space-y-2 text-sm font-medium">
+            <label className="space-y-3 text-sm font-medium">
               종료일
               <input
                 required
@@ -320,7 +320,7 @@ export default function EventsPage() {
                 className={inputClassName}
               />
             </label>
-            <label className="space-y-2 text-sm font-medium">
+            <label className="space-y-3 text-sm font-medium">
               시작 시간 <span className="font-normal text-muted-foreground">(선택)</span>
               <input
                 type="time"
@@ -330,7 +330,7 @@ export default function EventsPage() {
                 className={inputClassName}
               />
             </label>
-            <label className="space-y-2 text-sm font-medium">
+            <label className="space-y-3 text-sm font-medium">
               제안자 <span className="font-normal text-muted-foreground">(선택)</span>
               <input
                 maxLength={60}
@@ -346,7 +346,7 @@ export default function EventsPage() {
             <fieldset className="space-y-4 rounded-md bg-muted/50 p-4">
               <legend className="px-1 text-sm font-semibold">휴가 사용 연결</legend>
               <div className="grid gap-4 sm:grid-cols-2">
-                <label className="space-y-2 text-sm font-medium">
+                <label className="space-y-3 text-sm font-medium">
                   휴가 종류
                   <select
                     value={draft.leaveType}
@@ -365,7 +365,7 @@ export default function EventsPage() {
                   </select>
                 </label>
                 {draft.leaveType === "REWARD" && (
-                  <label className="space-y-2 text-sm font-medium">
+                  <label className="space-y-3 text-sm font-medium">
                     연결할 포상휴가
                     <select
                       required
@@ -384,7 +384,7 @@ export default function EventsPage() {
                   </label>
                 )}
                 {draft.leaveType === "OTHER" && (
-                  <label className="space-y-2 text-sm font-medium">
+                  <label className="space-y-3 text-sm font-medium">
                     연결할 기타 휴가
                     <select
                       required
@@ -402,7 +402,7 @@ export default function EventsPage() {
                     </select>
                   </label>
                 )}
-                <label className="space-y-2 text-sm font-medium">
+                <label className="space-y-3 text-sm font-medium">
                   사용일수
                   <input
                     required
@@ -419,7 +419,7 @@ export default function EventsPage() {
             </fieldset>
           )}
 
-          <label className="block space-y-2 text-sm font-medium">
+          <label className="block space-y-3 text-sm font-medium">
             설명 <span className="font-normal text-muted-foreground">(선택)</span>
             <textarea
               rows={3}
