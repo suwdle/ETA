@@ -1,4 +1,10 @@
-import { addWeeks, format, parseISO } from "date-fns";
+import {
+  addWeeks,
+  differenceInCalendarDays,
+  format,
+  parseISO,
+  startOfDay,
+} from "date-fns";
 import { isValidDateString } from "@/lib/discharge";
 import type { RewardLeave } from "@/types";
 
@@ -31,5 +37,9 @@ export function calculateNextPerformanceOvernight(
     return null;
   }
 
-  return format(addWeeks(parseISO(baseDate), cycleWeeks), "yyyy-MM-dd");
+  const firstDate = addWeeks(parseISO(baseDate), cycleWeeks);
+  const daysSinceFirstDate = differenceInCalendarDays(startOfDay(new Date()), firstDate);
+  const elapsedCycles = Math.max(0, Math.ceil(daysSinceFirstDate / (cycleWeeks * 7)));
+
+  return format(addWeeks(firstDate, elapsedCycles * cycleWeeks), "yyyy-MM-dd");
 }

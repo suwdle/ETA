@@ -574,7 +574,7 @@ interface RewardLeave {
 [2026-09-03]
 ```
 
-앱은 기준일을 기준으로 다음 사용 가능일을 계산한다.
+앱은 기준일에 주기를 더해 첫 사용 가능일을 만든 뒤, 현재 날짜 이후에 해당하는 가장 가까운 주기 날짜를 표시한다.
 
 ```text
 2026-09-03
@@ -590,7 +590,10 @@ interface RewardLeave {
 ## 12.3 계산 공식
 
 ```ts
-nextDate = addWeeks(baseDate, cycleWeeks);
+firstAvailableDate = addWeeks(baseDate, cycleWeeks);
+daysSinceFirstDate = differenceInCalendarDays(today, firstAvailableDate);
+elapsedCycles = max(0, ceil(daysSinceFirstDate / (cycleWeeks * 7)));
+nextDate = addWeeks(firstAvailableDate, elapsedCycles * cycleWeeks);
 ```
 
 기본값:
@@ -808,7 +811,7 @@ Regular Leave
 설정에서:
 
 ```text
-입대일
+입대일 (필수)
 [YYYY-MM-DD]
 
 전역일
@@ -824,6 +827,11 @@ Regular Leave
 ## 16.2 D-Day
 
 현재 날짜와 전역일의 차이를 계산한다.
+
+## 16.3 복무 진행률
+
+입대일부터 전역일까지의 전체 일수 중 현재까지 지난 날짜의 비율을 홈 화면에 표시한다.
+계산 결과는 0~100% 범위로 제한하며, 전역일은 입대일보다 뒤 날짜여야 한다.
 
 ```ts
 differenceInCalendarDays(dischargeDate, today)

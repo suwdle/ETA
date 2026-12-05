@@ -44,6 +44,7 @@ export default function Home() {
         </span>
       </header>
       <DDayCard
+        serviceStartDate={data.settings.serviceStartDate ?? ""}
         dischargeDate={data.settings.dischargeDate}
         isReady={isReady}
       />

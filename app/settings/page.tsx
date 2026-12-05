@@ -8,6 +8,7 @@ import { isValidDateString } from "@/lib/discharge";
 
 export default function SettingsPage() {
   const { data, setData, isReady } = useAppData();
+  const [serviceStartDateError, setServiceStartDateError] = useState("");
   const [dateError, setDateError] = useState("");
   const [leaveError, setLeaveError] = useState("");
   const [overnightError, setOvernightError] = useState("");
@@ -30,12 +31,19 @@ export default function SettingsPage() {
     value: string,
   ) {
     if (value && !isValidDateString(value)) {
-      setDateError("올바른 날짜를 입력해 주세요.");
+      const error = "올바른 날짜를 입력해 주세요.";
+      if (field === "serviceStartDate") setServiceStartDateError(error);
+      else if (field === "dischargeDate") setDateError(error);
+      else setOvernightError(error);
       return;
     }
 
-    setDateError("");
-    setOvernightError("");
+    if (field === "serviceStartDate") {
+      setServiceStartDateError("");
+      setDateError("");
+    }
+    else if (field === "dischargeDate") setDateError("");
+    else setOvernightError("");
     setIsSaved(false);
     setData((current) => ({
       ...current,
@@ -45,8 +53,17 @@ export default function SettingsPage() {
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!isValidDateString(serviceStartDate)) {
+      setServiceStartDateError("입대일을 입력해 주세요.");
+      return;
+    }
+
     if (!isValidDateString(dischargeDate)) {
       setDateError("전역일을 올바르게 입력해 주세요.");
+      return;
+    }
+    if (dischargeDate <= serviceStartDate) {
+      setDateError("전역일은 입대일보다 뒤 날짜로 입력해 주세요.");
       return;
     }
 
@@ -84,6 +101,7 @@ export default function SettingsPage() {
     }
 
     setIsSaved(true);
+    setServiceStartDateError("");
     setDateError("");
     setLeaveError("");
     setOvernightError("");
@@ -119,17 +137,26 @@ export default function SettingsPage() {
       <form onSubmit={handleSubmit} className="hud-panel max-w-lg space-y-6 p-4 sm:p-5">
         <div className="space-y-3">
           <label htmlFor="serviceStartDate" className="text-sm font-medium">
-            입대일 <span className="text-muted-foreground">(선택)</span>
+            입대일 <span aria-hidden="true" className="text-destructive">*</span>
           </label>
           <input
             id="serviceStartDate"
             name="serviceStartDate"
             type="date"
+            required
             value={serviceStartDate}
             disabled={!isReady}
+            aria-invalid={Boolean(serviceStartDateError)}
+            aria-describedby={serviceStartDateError ? "serviceStartDate-error" : undefined}
+            onInvalid={() => setServiceStartDateError("입대일을 입력해 주세요.")}
             onChange={(event) => updateDate("serviceStartDate", event.target.value)}
             className="h-12 w-full rounded-md border border-input bg-background px-3 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
           />
+          {serviceStartDateError && (
+            <p id="serviceStartDate-error" role="alert" className="text-sm text-destructive">
+              {serviceStartDateError}
+            </p>
+          )}
         </div>
 
         <div className="space-y-3">
@@ -145,6 +172,7 @@ export default function SettingsPage() {
             disabled={!isReady}
             aria-invalid={Boolean(dateError)}
             aria-describedby={dateError ? "dischargeDate-error" : undefined}
+            onInvalid={() => setDateError("전역일을 입력해 주세요.")}
             onChange={(event) => updateDate("dischargeDate", event.target.value)}
             className="h-12 w-full rounded-md border border-input bg-background px-3 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60 aria-[invalid=true]:border-destructive"
           />

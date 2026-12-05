@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { Press_Start_2P } from "next/font/google";
-import { Plane } from "lucide-react";
 import { AuthActions } from "@/components/auth/auth-actions";
 import { BottomNavigation } from "@/components/bottom-navigation";
 import { DataSyncStatus } from "@/components/data-sync-status";
@@ -32,11 +31,8 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
         <div className="mx-auto flex min-h-svh w-full max-w-3xl flex-col">
           <header className="sky-topbar sticky top-0 z-20">
             <div className="mx-auto flex h-[4.5rem] max-w-3xl items-center gap-3 px-5 sm:px-8">
-              <span className="hud-panel grid size-10 place-items-center text-[#142326]">
-                <Plane aria-hidden="true" className="size-5" />
-              </span>
               <div className="leading-tight">
-                <p className="pixel-outline-text text-lg font-black tracking-[-0.06em]">ETA</p>
+                <p className="pixel-outline-text text-2xl font-black tracking-[-0.06em]">ETA</p>
                 <p className="mt-0.5 text-[10px] font-bold tracking-[0.18em] text-muted-foreground">
                   Essential Timetable for Airforce
                 </p>

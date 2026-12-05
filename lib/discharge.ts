@@ -1,4 +1,10 @@
-import { differenceInCalendarDays, format, isValid, parseISO } from "date-fns";
+import {
+  differenceInCalendarDays,
+  format,
+  isValid,
+  parseISO,
+  startOfDay,
+} from "date-fns";
 
 export function isValidDateString(dateString: string): boolean {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(dateString)) return false;
@@ -13,4 +19,22 @@ export function calculateDDay(dischargeDate: string): number {
   }
 
   return differenceInCalendarDays(parseISO(dischargeDate), new Date());
+}
+
+export function calculateServiceProgress(
+  serviceStartDate: string,
+  dischargeDate: string,
+  currentDate = new Date(),
+): number | null {
+  if (!isValidDateString(serviceStartDate) || !isValidDateString(dischargeDate)) {
+    return null;
+  }
+
+  const startDate = parseISO(serviceStartDate);
+  const totalDays = differenceInCalendarDays(parseISO(dischargeDate), startDate);
+  if (totalDays <= 0) return null;
+
+  const elapsedDays = differenceInCalendarDays(startOfDay(currentDate), startDate);
+  const percentage = Math.min(100, Math.max(0, (elapsedDays / totalDays) * 100));
+  return Math.round(percentage * 10) / 10;
 }
