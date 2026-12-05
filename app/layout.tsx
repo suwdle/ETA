@@ -36,7 +36,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
                 <Plane aria-hidden="true" className="size-5" />
               </span>
               <div className="leading-tight">
-                <p className="text-lg font-black tracking-[-0.06em] text-[#142326]">ETA</p>
+                <p className="pixel-outline-text text-lg font-black tracking-[-0.06em]">ETA</p>
                 <p className="mt-0.5 text-[10px] font-bold tracking-[0.18em] text-muted-foreground">
                   Essential Timetable for Airforce
                 </p>

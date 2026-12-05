@@ -34,6 +34,12 @@ import { isValidDateString } from "@/lib/discharge";
 import type { Event } from "@/types";
 
 const weekdays = ["일", "월", "화", "수", "목", "금", "토"];
+const calendarSelectionColors = ["#0085fe", "#ff83b3", "#fafe51", "#20ff6d", "#fe68fb"];
+
+function getRandomCalendarSelectionColor(currentColor: string): string {
+  const availableColors = calendarSelectionColors.filter((color) => color !== currentColor);
+  return availableColors[Math.floor(Math.random() * availableColors.length)];
+}
 
 type EventKind = "leave" | "overnight" | "general";
 
@@ -105,6 +111,7 @@ export default function CalendarPage() {
   const { data, isReady } = useAppData();
   const [displayedMonth, setDisplayedMonth] = useState(() => startOfMonth(new Date()));
   const [selectedDate, setSelectedDate] = useState(() => startOfDay(new Date()));
+  const [selectedDateColor, setSelectedDateColor] = useState(calendarSelectionColors[0]);
   const [isCalendarExpanded, setIsCalendarExpanded] = useState(true);
   const [isSelectedDateExpanded, setIsSelectedDateExpanded] = useState(true);
   const today = startOfDay(new Date());
@@ -145,6 +152,7 @@ export default function CalendarPage() {
       setDisplayedMonth(startOfMonth(day));
     }
     setSelectedDate(day);
+    setSelectedDateColor(getRandomCalendarSelectionColor(selectedDateColor));
   }
 
   function getEventsOnDay(day: Date): Event[] {
@@ -261,9 +269,10 @@ export default function CalendarPage() {
                       aria-pressed={isSelected}
                       aria-current={isSameDay(day, today) ? "date" : undefined}
                       onClick={() => selectDay(day)}
+                      style={isSelected ? { backgroundColor: selectedDateColor } : undefined}
                       className={`flex min-h-[4.5rem] w-full min-w-0 flex-col items-start gap-0.5 p-1 text-left transition-colors focus-visible:relative focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-ring sm:min-h-20 sm:p-2 ${
                         isSelected ? "bg-secondary" : "bg-[#f8fcfd] hover:bg-[#eef8fb]"
-                      } ${isCurrentMonth ? "" : "text-muted-foreground/55"}`}
+                      } ${isCurrentMonth || isSelected ? "" : "text-muted-foreground/55"}`}
                     >
                       <span className={`grid size-6 shrink-0 place-items-center rounded-full text-xs ${
                         isSameDay(day, today)
@@ -274,8 +283,8 @@ export default function CalendarPage() {
                       </span>
                       <span className="w-full min-w-0 space-y-0.5">
                         {hasOvernightAvailability && (
-                          <span className="flex min-w-0 items-center gap-1 text-[10px] leading-3 text-accent-foreground">
-                            <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-accent-foreground" />
+                          <span className="flex min-w-0 items-center gap-1 text-[10px] leading-3 text-[#142326]">
+                            <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-[#142326]" />
                             <BedDouble aria-hidden="true" className="size-3 shrink-0" />
                             <span className="truncate">성과제</span>
                           </span>
