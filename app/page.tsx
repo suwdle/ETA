@@ -32,14 +32,14 @@ export default function Home() {
 
   return (
     <div className="space-y-8">
-      <header className="flex items-center justify-between gap-4 border-b-2 border-[#cfd6dc] pb-4">
+      <header className="flex items-center justify-between gap-4 border-b-2 border-[#1e2d30] pb-4">
         <div className="flex items-center gap-4">
-          <span className="grid size-12 shrink-0 place-items-center rounded-md border-2 border-foreground bg-accent text-accent-foreground shadow-[2px_2px_0_var(--foreground)]">
+          <span className="hud-panel grid size-12 shrink-0 place-items-center text-[#142326]">
             <PixelIcon name="home" className="size-6" />
           </span>
-          <h1 className="pixel-outline-title text-3xl font-black">홈</h1>
+          <h1 className="sky-title text-3xl font-black">홈</h1>
         </div>
-        <span className="border border-foreground bg-card px-2 py-1 text-xs font-bold tabular-nums">
+        <span className="hud-panel px-2 py-1 text-xs font-bold tabular-nums">
           {todayLabel}
         </span>
       </header>
@@ -49,7 +49,7 @@ export default function Home() {
       />
       <section
         aria-labelledby="today-events-title"
-        className="rounded-xl border-2 border-foreground bg-card p-4 shadow-[3px_3px_0_var(--foreground)] sm:p-5"
+        className="hud-panel p-4 sm:p-5"
       >
         <div className="flex items-center justify-between gap-3">
           <div>

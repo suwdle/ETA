@@ -162,12 +162,12 @@ export default function CalendarPage() {
 
   return (
     <section aria-labelledby="calendar-title" className="space-y-5">
-      <header className="flex items-center gap-4 border-b-2 border-[#cfd6dc] pb-4">
-        <span className="grid size-12 shrink-0 place-items-center rounded-md border-2 border-foreground bg-accent text-accent-foreground shadow-[2px_2px_0_var(--foreground)]">
+      <header className="flex items-center gap-4 border-b-2 border-[#1e2d30] pb-4">
+        <span className="hud-panel grid size-12 shrink-0 place-items-center text-[#142326]">
           <PixelIcon name="calendar" className="size-6" />
         </span>
         <div>
-          <h1 id="calendar-title" className="pixel-outline-title text-3xl font-black">캘린더</h1>
+          <h1 id="calendar-title" className="sky-title text-3xl font-black">캘린더</h1>
         </div>
       </header>
 
@@ -228,7 +228,7 @@ export default function CalendarPage() {
         role="grid"
         aria-label={`${format(displayedMonth, "yyyy년 M월", { locale: ko })} 일정`}
         hidden={!isCalendarExpanded}
-        className="overflow-hidden rounded-xl border-2 border-foreground bg-card shadow-[3px_3px_0_var(--foreground)]"
+        className="hud-panel overflow-hidden"
       >
         <div role="row" className="grid grid-cols-7 border-b border-[#cfd6dc] bg-secondary py-1 text-center text-xs font-bold text-secondary-foreground">
           {weekdays.map((weekday) => (
@@ -262,7 +262,7 @@ export default function CalendarPage() {
                       aria-current={isSameDay(day, today) ? "date" : undefined}
                       onClick={() => selectDay(day)}
                       className={`flex min-h-[4.5rem] w-full min-w-0 flex-col items-start gap-0.5 p-1 text-left transition-colors focus-visible:relative focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-ring sm:min-h-20 sm:p-2 ${
-                        isSelected ? "bg-secondary" : "bg-background hover:bg-muted/70"
+                        isSelected ? "bg-secondary" : "bg-[#f8fcfd] hover:bg-[#eef8fb]"
                       } ${isCurrentMonth ? "" : "text-muted-foreground/55"}`}
                     >
                       <span className={`grid size-6 shrink-0 place-items-center rounded-full text-xs ${
@@ -308,7 +308,7 @@ export default function CalendarPage() {
       <section
         aria-labelledby="selected-date-title"
         aria-busy={!isReady}
-        className="rounded-xl border-2 border-foreground bg-card p-4 shadow-[3px_3px_0_var(--foreground)]"
+        className="hud-panel p-4"
       >
         <div className="flex items-center justify-between gap-3">
           <h2 id="selected-date-title" className="text-lg font-semibold">

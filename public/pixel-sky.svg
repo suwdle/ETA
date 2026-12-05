@@ -1,45 +1,47 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" shape-rendering="crispEdges">
   <defs>
     <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#70cce8"/>
-      <stop offset="0.58" stop-color="#a8e1ef"/>
-      <stop offset="1" stop-color="#d1f1f5"/>
+      <stop offset="0" stop-color="#7CD4F5"/>
+      <stop offset="0.56" stop-color="#A9E3F8"/>
+      <stop offset="1" stop-color="#C6F0FF"/>
     </linearGradient>
-    <pattern id="dither" width="12" height="12" patternUnits="userSpaceOnUse">
-      <rect x="1" y="1" width="2" height="2" fill="#ffffff"/>
-      <rect x="7" y="7" width="2" height="2" fill="#48aac5"/>
+    <pattern id="dither" width="8" height="8" patternUnits="userSpaceOnUse">
+      <rect x="1" y="1" width="1" height="1" fill="#ffffff"/>
+      <rect x="5" y="5" width="1" height="1" fill="#4a9fb5"/>
     </pattern>
   </defs>
 
   <path fill="url(#sky)" d="M0 0h1600v900H0z"/>
-  <path fill="url(#dither)" opacity=".12" d="M0 0h1600v900H0z"/>
-
-  <g opacity=".82">
-    <path fill="#8fd3e6" d="M84 178h48v-24h48v-24h72v24h48v24h24v48H84z"/>
-    <path fill="#f1fcff" d="M60 154h48v-24h48v-24h72v24h48v24h48v48H60z"/>
-    <path fill="#ffffff" opacity=".58" d="M108 106h48V82h72v24h-48v24h-72z"/>
-  </g>
+  <path fill="url(#dither)" opacity=".1" d="M0 0h1600v900H0z"/>
 
   <g opacity=".78">
-    <path fill="#8fd3e6" d="M1160 264h48v-24h48v-24h72v24h48v24h48v48h-264z"/>
-    <path fill="#f1fcff" d="M1136 240h48v-24h48v-24h72v24h48v24h48v48h-264z"/>
-    <path fill="#ffffff" opacity=".55" d="M1184 192h48v-24h72v24h-48v24h-72z"/>
+    <path fill="#8fcbd9" d="M96 168h36v-24h24v-24h60v12h24v24h36v12h24v36H72v-24h24z"/>
+    <path fill="#f1fbfc" d="M84 156h36v-24h24v-24h60v12h24v24h36v12h36v36H72v-24h12z"/>
+    <path fill="#ffffff" opacity=".58" d="M132 108h24V96h60v12h-36v12h-48z"/>
+    <path fill="#ffffff" opacity=".54" d="M96 180h12v12H96zm216 0h12v12h-12z"/>
   </g>
 
-  <g opacity=".62">
-    <path fill="#e9faff" d="M420 354h24v-12h36v12h24v24h-84zm776 36h24v-12h36v12h24v24h-84z"/>
-    <path fill="#70c2db" d="M444 378h36v12h24v12h-60zm776 36h36v12h24v12h-60z"/>
+  <g opacity=".74">
+    <path fill="#8fcbd9" d="M1272 252h36v-24h24v-24h60v12h24v24h36v12h24v36h-252v-24h48z"/>
+    <path fill="#f1fbfc" d="M1250 240h36v-24h24v-24h60v12h24v24h36v12h36v36h-252v-24h36z"/>
+    <path fill="#ffffff" opacity=".56" d="M1298 192h24v-12h60v12h-36v12h-48z"/>
+    <path fill="#ffffff" opacity=".52" d="M1262 264h12v12h-12zm216 0h12v12h-12z"/>
   </g>
 
-  <g opacity=".48" fill="#83c9df">
-    <path d="M0 710h72v-60h48v24h36v-84h60v48h48v-96h72v72h48v-36h60v72h48v-48h72v96h48v-60h60v60h48v-84h72v108h48v-48h60v-72h72v96h48v-48h60v-96h72v72h48v-36h60v96h48v-60h72v96h48v-48h60v-72h72v96h48v-36h72v190H0z"/>
+  <g opacity=".48">
+    <path fill="#f2fbfc" d="M492 342h24v-12h36v12h24v12h24v24h-108zm640 36h24v-12h36v12h24v12h24v24h-108z"/>
+    <path fill="#75bdcf" d="M516 378h36v12h24v12h-60zm640 36h36v12h24v12h-60z"/>
   </g>
 
-  <g opacity=".56" fill="#66b6d2">
-    <path d="M0 786h96v-48h72v72h48v-108h84v84h48v-60h72v60h48v-96h96v108h48v-48h72v72h48v-120h84v96h48v-60h72v84h48v-96h96v108h48v-48h72v72h48v-108h84v96h48v-60h72v144H0z"/>
+  <g fill="#78b8c8" opacity=".34">
+    <path d="M0 808h48v-36h36v24h24v-60h48v60h36v-36h48v48h36v-84h60v72h36v-48h48v60h36v-72h60v72h36v-36h48v48h36v-96h60v96h36v-60h48v72h36v-48h48v60h36v-84h60v84h36v-48h48v72h36v-60h48v48h36v-96h60v96h36v-36h48v60h36v-72h48v120H0z"/>
   </g>
 
-  <g fill="#c6edf5" opacity=".62">
-    <path d="M24 804h12v12H24zm48 0h12v12H72zm96 24h12v12h-12zm72-48h12v12h-12zm120 48h12v12h-12zm72-24h12v12h-12zm120 24h12v12h-12zm96-60h12v12h-12zm120 60h12v12h-12zm96-24h12v12h-12zm120 24h12v12h-12zm96-48h12v12h-12zm120 48h12v12h-12zm96-24h12v12h-12zm96 24h12v12h-12z"/>
+  <g fill="#579fb3" opacity=".28">
+    <path d="M0 852h72v-36h48v36h36v-60h60v60h48v-36h48v36h48v-72h72v72h48v-48h60v48h36v-60h72v60h48v-36h48v36h36v-72h60v72h48v-48h60v48h36v-60h72v60h48v-36h48v48h36v-72h60v72h48v-36h60v48H0z"/>
+  </g>
+
+  <g fill="#c6e8eb" opacity=".56">
+    <path d="M24 824h8v8h-8zm72 12h8v8h-8zm132-24h8v8h-8zm96 24h8v8h-8zm132-12h8v8h-8zm96 12h8v8h-8zm132-24h8v8h-8zm96 24h8v8h-8zm132-12h8v8h-8zm96 12h8v8h-8zm132-24h8v8h-8zm96 24h8v8h-8zm132-12h8v8h-8zm96 12h8v8h-8z"/>
   </g>
 </svg>

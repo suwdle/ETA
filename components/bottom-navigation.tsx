@@ -59,7 +59,7 @@ export function BottomNavigation() {
   if (pathname === "/login") return null;
 
   return (
-    <footer className="fixed inset-x-0 bottom-0 z-30 border-t-2 border-[#cfd6dc] bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur">
+    <footer className="hud-statusbar fixed inset-x-0 bottom-0 z-30 pb-[env(safe-area-inset-bottom)]">
       <nav aria-label="주요 메뉴" className="mx-auto grid h-16 max-w-3xl grid-cols-5 px-1 sm:px-2">
         {navigationItems.map(({ href, label, icon }) => {
           const isActive = href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
@@ -69,12 +69,13 @@ export function BottomNavigation() {
               key={href}
               href={href}
               aria-current={isActive ? "page" : undefined}
-              className={`group flex min-h-14 flex-col items-center justify-center gap-1 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-ring ${
+              data-nav-color={icon}
+              className={`group nav-item flex min-h-14 flex-col items-center justify-center gap-1 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-ring ${
                 isActive ? "text-foreground" : "text-muted-foreground hover:text-foreground"
               }`}
             >
-              <PixelIcon name={icon} className={`size-6 ${isActive ? "text-white" : "group-hover:text-white"}`} />
-              <span className={isActive ? "rounded-sm bg-accent px-2 py-0.5 text-accent-foreground" : "px-2 py-0.5"}>
+              <PixelIcon name={icon} className="nav-item-icon size-6 transition-colors" />
+              <span className="nav-item-label rounded-sm px-2 py-0.5 transition-colors">
                 {label}
               </span>
             </Link>

@@ -15,15 +15,15 @@ export function DDayCard({ dischargeDate, isReady }: DDayCardProps) {
     <section
       aria-labelledby="dday-title"
       aria-busy={!isReady}
-      className="relative isolate overflow-hidden rounded-sm border-4 border-black bg-[#aa89e2] px-6 py-7 text-primary-foreground shadow-[6px_6px_0_#494493,-3px_-3px_0_#514bb3,3px_-3px_0_#8b71d1,-3px_3px_0_#8b71d1] sm:px-8 sm:py-9"
+      className="hud-panel relative isolate overflow-hidden px-6 py-7 sm:px-8 sm:py-9"
     >
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute -right-10 -top-10 size-44 rounded-full border-[22px] border-accent/55"
+        className="pixel-sparkle pointer-events-none absolute right-8 top-16"
       />
       <div className="relative">
         <div className="flex items-center justify-between gap-4">
-          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-primary-foreground/75">
+          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#445a5f]">
             Service Countdown
           </p>
           <span className="rounded-sm bg-accent px-2 py-1 text-[9px] font-black uppercase tracking-[0.12em] text-accent-foreground">
@@ -35,7 +35,7 @@ export function DDayCard({ dischargeDate, isReady }: DDayCardProps) {
             <h2 id="dday-title" className="mt-5 text-6xl font-black leading-none tracking-[-0.06em] tabular-nums sm:text-7xl">
               {getDDayLabel(calculateDDay(dischargeDate))}
             </h2>
-            <p className="mt-4 text-sm font-medium text-primary-foreground/80">
+            <p className="mt-4 text-sm font-medium text-[#445a5f]">
               {format(parseISO(dischargeDate), "yyyy년 M월 d일")}
             </p>
           </>

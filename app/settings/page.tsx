@@ -105,18 +105,18 @@ export default function SettingsPage() {
 
   return (
     <section aria-labelledby="settings-title" className="space-y-8">
-      <header className="flex items-center gap-4 border-b-2 border-[#cfd6dc] pb-4">
-        <span className="grid size-12 shrink-0 place-items-center rounded-md border-2 border-foreground bg-accent text-accent-foreground shadow-[2px_2px_0_var(--foreground)]">
+      <header className="flex items-center gap-4 border-b-2 border-[#1e2d30] pb-4">
+        <span className="hud-panel grid size-12 shrink-0 place-items-center text-[#142326]">
           <PixelIcon name="settings" className="size-6" />
         </span>
         <div>
-          <h1 id="settings-title" className="pixel-outline-title text-3xl font-black">
+          <h1 id="settings-title" className="sky-title text-3xl font-black">
             설정
           </h1>
         </div>
       </header>
 
-      <form onSubmit={handleSubmit} className="max-w-lg space-y-6 rounded-xl border-2 border-foreground bg-card p-4 shadow-[3px_3px_0_var(--foreground)] sm:p-5">
+      <form onSubmit={handleSubmit} className="hud-panel max-w-lg space-y-6 p-4 sm:p-5">
         <div className="space-y-3">
           <label htmlFor="serviceStartDate" className="text-sm font-medium">
             입대일 <span className="text-muted-foreground">(선택)</span>
@@ -155,7 +155,7 @@ export default function SettingsPage() {
           )}
         </div>
 
-        <fieldset className="space-y-5 border-t-2 border-[#cfd6dc] pt-5">
+        <fieldset className="space-y-5 border-t-2 border-[#1e2d30] pt-5">
           <legend className="text-base font-semibold">휴가 기준</legend>
           <div className="space-y-3">
             <label htmlFor="regularLeaveDays" className="text-sm font-medium">
@@ -186,7 +186,7 @@ export default function SettingsPage() {
           )}
         </fieldset>
 
-        <fieldset className="space-y-5 border-t-2 border-[#cfd6dc] pt-5">
+        <fieldset className="space-y-5 border-t-2 border-[#1e2d30] pt-5">
           <legend className="text-base font-semibold">성과제외박</legend>
           <div className="grid gap-4 sm:grid-cols-3">
             <label htmlFor="performanceOvernightCycleWeeks" className="space-y-3 text-sm font-medium">

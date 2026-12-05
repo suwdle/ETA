@@ -80,12 +80,12 @@ export function LoginForm() {
   const isSignup = mode === "signup";
 
   return (
-    <div className="space-y-4">
+    <div className="hud-panel space-y-4 p-5">
       <div className="grid grid-cols-2 rounded-lg bg-muted p-1">
         <button
           aria-pressed={!isSignup}
           className={`min-h-10 rounded-md px-3 text-sm font-medium ${
-            !isSignup ? "bg-background text-foreground shadow-sm" : "text-muted-foreground"
+            !isSignup ? "bg-[#eef8fb] text-foreground shadow-sm" : "text-muted-foreground"
           }`}
           onClick={() => changeMode("login")}
           type="button"
@@ -95,7 +95,7 @@ export function LoginForm() {
         <button
           aria-pressed={isSignup}
           className={`min-h-10 rounded-md px-3 text-sm font-medium ${
-            isSignup ? "bg-background text-foreground shadow-sm" : "text-muted-foreground"
+            isSignup ? "bg-[#eef8fb] text-foreground shadow-sm" : "text-muted-foreground"
           }`}
           onClick={() => changeMode("signup")}
           type="button"

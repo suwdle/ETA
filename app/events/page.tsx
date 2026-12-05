@@ -210,13 +210,13 @@ export default function EventsPage() {
 
   return (
     <section aria-labelledby="events-title" className="space-y-6">
-      <header className="flex items-center justify-between gap-3 border-b-2 border-[#cfd6dc] pb-4">
+      <header className="flex items-center justify-between gap-3 border-b-2 border-[#1e2d30] pb-4">
         <div className="flex items-center gap-4">
-          <span className="grid size-12 shrink-0 place-items-center rounded-md border-2 border-foreground bg-accent text-accent-foreground shadow-[2px_2px_0_var(--foreground)]">
+          <span className="hud-panel grid size-12 shrink-0 place-items-center text-[#142326]">
             <PixelIcon name="events" className="size-6" />
           </span>
           <div>
-            <h1 id="events-title" className="pixel-outline-title text-3xl font-black">일정</h1>
+            <h1 id="events-title" className="sky-title text-3xl font-black">일정</h1>
           </div>
         </div>
         <button
@@ -230,7 +230,7 @@ export default function EventsPage() {
       </header>
 
       {isFormOpen && (
-        <form onSubmit={handleSubmit} className="space-y-4 rounded-xl border-2 border-foreground bg-card p-4 shadow-[3px_3px_0_var(--foreground)] sm:p-5">
+        <form onSubmit={handleSubmit} className="hud-panel space-y-4 p-4 sm:p-5">
           <h2 className="text-lg font-black">{editingId ? "일정 수정" : "일정 추가"}</h2>
           <div className="flex items-start gap-3 rounded-md bg-accent px-4 py-3 text-accent-foreground">
             <BedDouble aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
@@ -450,8 +450,8 @@ export default function EventsPage() {
         </form>
       )}
 
-      <section aria-labelledby="event-list-title" className="rounded-xl border-2 border-foreground bg-card p-4 shadow-[3px_3px_0_var(--foreground)] sm:p-5">
-        <div className="flex items-center justify-between gap-3 border-b-2 border-[#cfd6dc] pb-2">
+      <section aria-labelledby="event-list-title" className="hud-panel p-4 sm:p-5">
+        <div className="flex items-center justify-between gap-3 border-b-2 border-[#1e2d30] pb-2">
           <div>
             <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-primary">Event Log</p>
             <h2 id="event-list-title" className="mt-1 text-lg font-black">
@@ -530,7 +530,7 @@ export default function EventsPage() {
 
       {deleteId && (
         <div className="fixed inset-0 z-50 grid place-items-center bg-black/40 p-5">
-          <div role="alertdialog" aria-modal="true" aria-labelledby="delete-event-title" className="w-full max-w-sm rounded-lg border border-border bg-background p-5 shadow-lg">
+          <div role="alertdialog" aria-modal="true" aria-labelledby="delete-event-title" className="hud-panel w-full max-w-sm p-5">
             <h2 id="delete-event-title" className="font-semibold">이 일정을 삭제하시겠습니까?</h2>
             <p className="mt-2 text-sm text-muted-foreground">휴가 사용량도 함께 복구됩니다.</p>
             {deleteError && <p role="alert" className="mt-3 text-sm text-destructive">{deleteError}</p>}
