@@ -216,7 +216,7 @@ export default function EventsPage() {
             <PixelIcon name="events" className="size-6" />
           </span>
           <div>
-            <h1 id="events-title" className="sky-title text-3xl font-black">일정</h1>
+            <h1 id="events-title" className="sky-title sky-title--events text-3xl font-black">일정</h1>
           </div>
         </div>
         <button

@@ -37,7 +37,7 @@ export default function Home() {
           <span className="hud-panel grid size-12 shrink-0 place-items-center text-[#142326]">
             <PixelIcon name="home" className="size-6" />
           </span>
-          <h1 className="sky-title text-3xl font-black">홈</h1>
+          <h1 className="sky-title sky-title--home text-3xl font-black">홈</h1>
         </div>
         <span className="hud-panel px-2 py-1 text-xs font-bold tabular-nums">
           {todayLabel}

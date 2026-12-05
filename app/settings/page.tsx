@@ -128,7 +128,7 @@ export default function SettingsPage() {
           <PixelIcon name="settings" className="size-6" />
         </span>
         <div>
-          <h1 id="settings-title" className="sky-title text-3xl font-black">
+          <h1 id="settings-title" className="sky-title sky-title--settings text-3xl font-black">
             설정
           </h1>
         </div>

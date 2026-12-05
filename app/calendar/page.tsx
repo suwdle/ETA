@@ -175,7 +175,7 @@ export default function CalendarPage() {
           <PixelIcon name="calendar" className="size-6" />
         </span>
         <div>
-          <h1 id="calendar-title" className="sky-title text-3xl font-black">캘린더</h1>
+          <h1 id="calendar-title" className="sky-title sky-title--calendar text-3xl font-black">캘린더</h1>
         </div>
       </header>
 

@@ -407,7 +407,7 @@ export default function LeavePage() {
           <PixelIcon name="leave" className="size-6" />
         </span>
         <div>
-          <h1 id="leave-title" className="sky-title text-3xl font-black">휴가</h1>
+          <h1 id="leave-title" className="sky-title sky-title--leave text-3xl font-black">휴가</h1>
         </div>
       </header>
 
