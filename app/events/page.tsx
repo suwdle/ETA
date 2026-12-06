@@ -108,6 +108,19 @@ function getEventStatusLabel(status: EventStatus): string {
   return eventStatusOptions.find((option) => option.value === status)?.label ?? status;
 }
 
+function getEventStatusColor(status: EventStatus): string {
+  switch (status) {
+    case "CONFIRMED":
+      return "bg-green-100 text-green-800";
+    case "COMPLETED":
+      return "bg-fuchsia-100 text-fuchsia-800";
+    case "PROPOSED":
+      return "bg-gray-100 text-gray-700";
+    case "REJECTED":
+      return "bg-red-100 text-red-800";
+  }
+}
+
 function getLeaveConnectionLabel(event: Event, data: ReturnType<typeof useAppData>["data"]): string | undefined {
   const leaveType = event.leaveType ?? (event.rewardLeaveId ? "REWARD" : event.leaveId ? "OTHER" : undefined);
   if (leaveType === "REGULAR") return "정기휴가";
@@ -126,6 +139,23 @@ function formatEventDate(dateString: string): string {
   return isValidDateString(dateString)
     ? format(parseISO(dateString), "yyyy.MM.dd")
     : dateString;
+}
+
+function formatEventDateRange(startDate: string, endDate: string): string {
+  const formattedStartDate = formatEventDate(startDate);
+  if (startDate === endDate) return formattedStartDate;
+
+  if (isValidDateString(startDate) && isValidDateString(endDate)) {
+    const parsedStartDate = parseISO(startDate);
+    const parsedEndDate = parseISO(endDate);
+    const formattedEndDate =
+      format(parsedStartDate, "yyyy") === format(parsedEndDate, "yyyy")
+        ? format(parsedEndDate, "MM.dd")
+        : formatEventDate(endDate);
+    return `${formattedStartDate} ~ ${formattedEndDate}`;
+  }
+
+  return `${formattedStartDate} ~ ${formatEventDate(endDate)}`;
 }
 
 function draftFromEvent(event: Event): EventDraft {
@@ -535,14 +565,16 @@ export default function EventsPage() {
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
                         <h2 className="break-words font-medium">{event.title}</h2>
-                        <span className="rounded-sm bg-muted px-2 py-0.5 text-xs text-muted-foreground">{getEventTypeLabel(event.type)}</span>
-                        <span className="text-xs text-muted-foreground">{getEventStatusLabel(event.status)}</span>
+                        <span className="rounded-sm bg-muted px-2 py-0.5 font-sans text-xs text-muted-foreground">{getEventTypeLabel(event.type)}</span>
+                        <span className={`rounded-sm px-2 py-0.5 font-sans text-xs ${getEventStatusColor(event.status)}`}>
+                          {getEventStatusLabel(event.status)}
+                        </span>
                       </div>
                       <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
-                        <span>{formatEventDate(event.startDate)}{event.endDate !== event.startDate ? ` ~ ${formatEventDate(event.endDate)}` : ""}</span>
+                        <span className="text-xs sm:text-sm">{formatEventDateRange(event.startDate, event.endDate)}</span>
                         {event.startTime && <span className="inline-flex items-center gap-1"><Clock3 aria-hidden="true" className="size-3" />{event.startTime}</span>}
                       </p>
-                      {connection && <p className="mt-1 text-sm text-primary">{connection}{event.leaveDays ? ` · ${event.leaveDays}일` : ""}</p>}
+                      {connection && <p className="mt-1 text-[11px] text-primary sm:text-sm">{connection}{event.leaveDays ? ` · ${event.leaveDays}일` : ""}</p>}
                       {event.proposer && <p className="mt-1 text-sm text-muted-foreground">제안자 · {event.proposer}</p>}
                       {event.description && <p className="mt-2 whitespace-pre-wrap break-words text-sm text-muted-foreground">{event.description}</p>}
                     </div>
