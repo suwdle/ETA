@@ -334,7 +334,28 @@ input[aria-invalid="true"] {
 }
 
 .pixel-outline-text {
+  position: relative;
+  isolation: isolate;
+  width: fit-content;
   color: #fff;
   -webkit-text-stroke: 5px #000;
   paint-order: stroke fill;
+}
+
+.pixel-outline-text::after {
+  position: absolute;
+  z-index: -1;
+  top: 50%;
+  left: calc(100% - 1px);
+  width: clamp(4rem, 20vw, 8rem);
+  height: 1em;
+  background:
+    linear-gradient(90deg, rgba(0, 133, 254, 0.72), transparent) 0 0 / 100% 20%,
+    linear-gradient(90deg, rgba(255, 131, 179, 0.64), transparent) 0 25% / 100% 20%,
+    linear-gradient(90deg, rgba(250, 254, 81, 0.56), transparent) 0 50% / 100% 20%,
+    linear-gradient(90deg, rgba(32, 255, 109, 0.48), transparent) 0 75% / 100% 20%,
+    linear-gradient(90deg, rgba(254, 104, 251, 0.4), transparent) 0 100% / 100% 20%;
+  background-repeat: no-repeat;
+  content: "";
+  transform: translateY(-50%);
 }
