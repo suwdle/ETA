@@ -134,7 +134,7 @@ export default function SettingsPage() {
         </div>
       </header>
 
-      <form onSubmit={handleSubmit} className="hud-panel max-w-lg space-y-6 p-4 sm:p-5">
+      <form onSubmit={handleSubmit} className="hud-panel w-full min-w-0 max-w-lg space-y-6 p-4 sm:p-5">
         <div className="space-y-3">
           <label htmlFor="serviceStartDate" className="text-sm font-medium">
             입대일 <span aria-hidden="true" className="text-destructive">*</span>
@@ -150,7 +150,7 @@ export default function SettingsPage() {
             aria-describedby={serviceStartDateError ? "serviceStartDate-error" : undefined}
             onInvalid={() => setServiceStartDateError("입대일을 입력해 주세요.")}
             onChange={(event) => updateDate("serviceStartDate", event.target.value)}
-            className="h-12 w-full rounded-md border border-input bg-background px-3 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
+            className="h-12 w-full min-w-0 max-w-full rounded-md border border-input bg-background px-3 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
           />
           {serviceStartDateError && (
             <p id="serviceStartDate-error" role="alert" className="text-sm text-destructive">
@@ -174,7 +174,7 @@ export default function SettingsPage() {
             aria-describedby={dateError ? "dischargeDate-error" : undefined}
             onInvalid={() => setDateError("전역일을 입력해 주세요.")}
             onChange={(event) => updateDate("dischargeDate", event.target.value)}
-            className="h-12 w-full rounded-md border border-input bg-background px-3 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60 aria-[invalid=true]:border-destructive"
+            className="h-12 w-full min-w-0 max-w-full rounded-md border border-input bg-background px-3 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60 aria-[invalid=true]:border-destructive"
           />
           {dateError && (
             <p id="dischargeDate-error" role="alert" className="text-sm text-destructive">
@@ -276,7 +276,7 @@ export default function SettingsPage() {
               value={data.settings.performanceOvernightBaseDate ?? ""}
               disabled={!isReady}
               onChange={(event) => updateDate("performanceOvernightBaseDate", event.target.value)}
-              className="h-12 w-full rounded-md border border-input bg-background px-3 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
+              className="h-12 w-full min-w-0 max-w-full rounded-md border border-input bg-background px-3 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
             />
           </div>
           {overnightError && (

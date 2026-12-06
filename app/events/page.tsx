@@ -36,7 +36,7 @@ type EventCategory = "leave-overnight" | "outing" | "general" | "proposal";
 type EventFilter = "all" | EventCategory;
 
 const inputClassName =
-  "h-11 w-full rounded-md border border-input bg-background px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60";
+  "h-11 w-full min-w-0 max-w-full rounded-md border border-input bg-background px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60";
 
 const eventTypeOptions: { value: EventType; label: string }[] = [
   { value: "GENERAL", label: "일반 일정" },
@@ -288,7 +288,7 @@ export default function EventsPage() {
       </header>
 
       {isFormOpen && (
-        <form onSubmit={handleSubmit} className="hud-panel space-y-4 p-4 sm:p-5">
+        <form onSubmit={handleSubmit} className="hud-panel w-full min-w-0 space-y-4 p-4 sm:p-5">
           <h2 className="text-lg font-black">{editingId ? "일정 수정" : "일정 추가"}</h2>
           <div className="flex items-start gap-3 rounded-md bg-accent px-4 py-3 text-accent-foreground">
             <BedDouble aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
@@ -354,7 +354,7 @@ export default function EventsPage() {
                 ))}
               </select>
             </label>
-            <label className="space-y-3 text-sm font-medium">
+            <label className="min-w-0 space-y-3 text-sm font-medium">
               시작일
               <input
                 required
@@ -365,7 +365,7 @@ export default function EventsPage() {
                 className={inputClassName}
               />
             </label>
-            <label className="space-y-3 text-sm font-medium">
+            <label className="min-w-0 space-y-3 text-sm font-medium">
               종료일
               <input
                 required
