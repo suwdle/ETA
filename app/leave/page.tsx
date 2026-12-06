@@ -1,17 +1,9 @@
 "use client";
 
+import Image from "next/image";
 import { useState, type FormEvent } from "react";
 import { format, parseISO } from "date-fns";
-import {
-  BedDouble,
-  ChevronDown,
-  Gift,
-  Pencil,
-  Plus,
-  Trash2,
-  Umbrella,
-  X,
-} from "lucide-react";
+import { ChevronDown, Pencil, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { REWARD_LEAVE_MAX_DAYS } from "@/data/defaults";
 import { PixelIcon } from "@/components/pixel-icon";
@@ -36,6 +28,18 @@ type LeaveSection = "overnight" | "regular" | "reward" | "other";
 
 const inputClassName =
   "h-11 w-full rounded-md border border-input bg-background px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60";
+
+function BunnyIcon({ className }: { className: string }) {
+  return (
+    <Image
+      alt=""
+      className={`shrink-0 object-contain ${className}`}
+      height={378}
+      src="/bunny.svg"
+      width={407}
+    />
+  );
+}
 
 function todayString(): string {
   const today = new Date();
@@ -392,7 +396,7 @@ export default function LeavePage() {
             onClick={onCancel}
             className="inline-flex min-h-10 items-center gap-2 rounded-md border border-border px-3 text-sm font-medium hover:bg-muted"
           >
-            <X aria-hidden="true" className="size-4" />
+            <BunnyIcon className="h-4 w-auto" />
             취소
           </button>
         </div>
@@ -438,8 +442,8 @@ export default function LeavePage() {
       <div className="space-y-6">
         <section aria-labelledby="overnight-title" className="hud-panel p-4">
           <div className="flex items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <BedDouble aria-hidden="true" className="size-5 text-primary" />
+            <div className="flex items-start gap-3">
+              <BunnyIcon className="mt-1 h-5 w-auto" />
               <div>
                 <h2 id="overnight-title" className="font-semibold">성과제외박</h2>
                 {nextOvernightDate ? (
@@ -478,7 +482,7 @@ export default function LeavePage() {
                 href="/events"
                 className="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-md border border-border px-3 text-sm font-medium hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
               >
-                <Plus aria-hidden="true" className="size-4" />
+                <BunnyIcon className="h-4 w-auto" />
                 외박 일정 추가
               </Link>
             </div>
@@ -487,8 +491,8 @@ export default function LeavePage() {
 
         <section aria-labelledby="regular-title" className="hud-panel p-4">
           <div className="flex items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <Umbrella aria-hidden="true" className="size-5 text-primary" />
+            <div className="flex items-start gap-3">
+              <BunnyIcon className="mt-1 h-5 w-auto" />
               <div>
                 <h2 id="regular-title" className="font-semibold">정기휴가 상세</h2>
                 <p className="text-sm text-muted-foreground">
@@ -540,8 +544,8 @@ export default function LeavePage() {
 
         <section aria-labelledby="reward-title" className="hud-panel p-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <Gift aria-hidden="true" className="size-5 text-primary" />
+            <div className="flex items-start gap-3">
+              <BunnyIcon className="mt-1 h-5 w-auto" />
               <div>
                 <h2 id="reward-title" className="font-semibold">포상휴가 상세</h2>
                 <p className="text-sm text-muted-foreground">
@@ -564,7 +568,7 @@ export default function LeavePage() {
               }}
               className="inline-flex min-h-10 items-center gap-2 rounded-md border border-border px-3 text-sm font-medium hover:bg-muted"
             >
-              <Plus aria-hidden="true" className="size-4" /> 포상 추가
+              <BunnyIcon className="h-4 w-auto" /> 포상 추가
             </button>
             <button
               type="button"
@@ -628,8 +632,8 @@ export default function LeavePage() {
 
         <section aria-labelledby="other-title" className="hud-panel p-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <Umbrella aria-hidden="true" className="size-5 text-muted-foreground" />
+            <div className="flex items-start gap-3">
+              <BunnyIcon className="mt-1 h-5 w-auto" />
               <div>
                 <h2 id="other-title" className="font-semibold">기타 휴가 상세</h2>
                 <p className="text-sm text-muted-foreground">총 잔여 {formatDays(otherRemaining)}</p>
@@ -644,7 +648,7 @@ export default function LeavePage() {
               }}
               className="inline-flex min-h-10 items-center gap-2 rounded-md border border-border px-3 text-sm font-medium hover:bg-muted"
             >
-              <Plus aria-hidden="true" className="size-4" /> 기타 휴가 추가
+              <BunnyIcon className="h-4 w-auto" /> 기타 휴가 추가
             </button>
             <button
               type="button"

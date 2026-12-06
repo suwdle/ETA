@@ -15,8 +15,12 @@ const pressStart2P = Press_Start_2P({
 });
 
 export const metadata: Metadata = {
-  title: "ETA | Essential Timetable for Airforce",
+  title: "ETA",
   description: "ETA는 공군 병사를 위한 개인 휴가 및 일정 관리 플래너입니다.",
+  icons: {
+    icon: "/bunny.svg",
+    shortcut: "/bunny.svg",
+  },
 };
 
 export const viewport: Viewport = {

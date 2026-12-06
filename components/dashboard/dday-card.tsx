@@ -61,19 +61,10 @@ export function DDayCard({ serviceStartDate, dischargeDate, isReady }: DDayCardP
       aria-busy={!isReady}
       className="hud-panel relative isolate overflow-hidden px-6 py-7 sm:px-8 sm:py-9"
     >
-      <span
-        aria-hidden="true"
-        className="pixel-sparkle pointer-events-none absolute right-8 top-16"
-      />
       <div className="relative">
-        <div className="flex items-center justify-between gap-4">
-          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#445a5f]">
-            Escape Countdown
-          </p>
-          <span className="rounded-sm bg-accent px-2 py-1 text-[9px] font-black uppercase tracking-[0.12em] text-accent-foreground">
-            ETA / 01
-          </span>
-        </div>
+        <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#445a5f]">
+          Escape Countdown
+        </p>
         {isReady && hasDischargeDate ? (
           <>
             <h2 id="dday-title" className="mt-5 text-6xl font-black leading-none tracking-[-0.06em] tabular-nums sm:text-7xl">
@@ -86,7 +77,7 @@ export function DDayCard({ serviceStartDate, dischargeDate, isReady }: DDayCardP
               <div className="mt-5">
                 <div className="mb-12 flex items-center justify-between gap-3 text-sm">
                   <span className="font">지금까지</span>
-                  <span className="font-black tabular-nums">{serviceProgress.toFixed(1)}%</span>
+                  <span className="text-base font-black tabular-nums">{serviceProgress.toFixed(1)}%</span>
                 </div>
                 <div
                   role="progressbar"
