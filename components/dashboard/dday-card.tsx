@@ -10,11 +10,11 @@ import {
 } from "@/lib/discharge";
 
 const progressBarVariants = [
-  { color: "#0085fe", image: "/minji.svg", width: 905, height: 968 },
-  { color: "#ff83b3", image: "/hanni.svg", width: 1343, height: 1030 },
-  { color: "#fafe51", image: "/dani.svg", width: 1094, height: 1000 },
-  { color: "#20ff6d", image: "/haerin.svg", width: 971, height: 937 },
-  { color: "#fe68fb", image: "/hyein.svg", width: 1155, height: 969 },
+  { name: "Minji", color: "#0085fe", image: "/minji.svg", width: 905, height: 968 },
+  { name: "Hanni", color: "#ff83b3", image: "/hanni.svg", width: 1343, height: 1030 },
+  { name: "Dannielle", color: "#fafe51", image: "/dani.svg", width: 1094, height: 1000 },
+  { name: "Haerin", color: "#20ff6d", image: "/haerin.svg", width: 971, height: 937 },
+  { name: "Hyein", color: "#fe68fb", image: "/hyein.svg", width: 1155, height: 969 },
 ];
 
 interface ProgressSparkleStyle {
@@ -141,6 +141,53 @@ export function DDayCard({ serviceStartDate, dischargeDate, isReady }: DDayCardP
                       />
                     </span>
                   </span>
+                </div>
+                <div className="mt-8">
+                  <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#445a5f]">
+                    Choose your character
+                  </p>
+                  <div
+                    aria-label="프로그레스바 캐릭터 선택"
+                    className="mt-2 grid grid-cols-5 gap-2"
+                    role="group"
+                  >
+                    {progressBarVariants.map((variant, index) => {
+                      const isSelected = progressBarVariantIndex === index;
+
+                      return (
+                        <button
+                          key={variant.name}
+                          aria-label={`${variant.name} 캐릭터 선택`}
+                          aria-pressed={isSelected}
+                          className="flex min-h-20 min-w-0 flex-col items-center justify-center gap-2 px-1 py-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                          onClick={() => setProgressBarVariantIndex(index)}
+                          type="button"
+                        >
+                          <span aria-hidden="true" className="flex h-4 items-center justify-center">
+                            {isSelected && (
+                              <svg
+                                aria-hidden="true"
+                                className="game-selection-arrow"
+                                shapeRendering="crispEdges"
+                                viewBox="0 0 18 12"
+                              >
+                                <path d="M0 0h18v3H0zm3 3h12v3H3zm3 3h6v3H6zm2 3h2v3H8z" fill="#142326" />
+                                <path d="M2 0h14v3H2zm3 3h8v3H5zm3 3h2v3H8z" fill="#ff3048" />
+                              </svg>
+                            )}
+                          </span>
+                          <Image
+                            alt=""
+                            className="h-12 w-auto max-w-full object-contain"
+                            height={variant.height}
+                            src={variant.image}
+                            width={variant.width}
+                          />
+                          <span className="text-[10px] font-bold leading-none">{variant.name}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
               </div>
             ) : (

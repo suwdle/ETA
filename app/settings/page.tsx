@@ -184,7 +184,7 @@ export default function SettingsPage() {
         </div>
 
         <fieldset className="space-y-5 border-t-2 border-[#1e2d30] pt-5">
-          <legend className="text-base font-semibold">휴가 기준</legend>
+          <legend className="text-base font-semibold">정기휴가 </legend>
           <div className="space-y-3">
             <label htmlFor="regularLeaveDays" className="text-sm font-medium">
               정기휴가 총일수

@@ -238,6 +238,13 @@ input[aria-invalid="true"] {
   color: #142326;
 }
 
+.game-selection-arrow {
+  display: block;
+  width: 18px;
+  height: 12px;
+  flex: none;
+}
+
 .dday-progress-sparkle {
   position: absolute;
   width: 3px;
