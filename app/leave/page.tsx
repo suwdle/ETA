@@ -24,7 +24,7 @@ type LeaveDraft = {
   memo: string;
 };
 
-type LeaveSection = "overnight" | "regular" | "reward" | "other";
+type LeaveSection = "reward" | "other";
 
 const inputClassName =
   "h-11 w-full rounded-md border border-input bg-background px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60";
@@ -91,8 +91,6 @@ export default function LeavePage() {
   const [editingOtherId, setEditingOtherId] = useState<string | null>(null);
   const [isAddingOther, setIsAddingOther] = useState(false);
   const [expandedSections, setExpandedSections] = useState<Record<LeaveSection, boolean>>({
-    overnight: true,
-    regular: true,
     reward: true,
     other: true,
   });
@@ -413,11 +411,11 @@ export default function LeavePage() {
   return (
     <section aria-labelledby="leave-title" className="space-y-8">
       <header className="flex items-center gap-4 border-b-2 border-[#1e2d30] pb-4">
-        <span className="hud-panel grid size-12 shrink-0 place-items-center text-[#142326]">
-          <PixelIcon name="leave" className="size-6" />
+        <span className="hud-panel grid size-10 shrink-0 place-items-center text-[#142326] sm:size-12">
+          <PixelIcon name="leave" className="size-5 sm:size-6" />
         </span>
         <div>
-          <h1 id="leave-title" className="sky-title sky-title--leave text-3xl font-black">휴가</h1>
+          <h1 id="leave-title" className="sky-title sky-title--leave text-2xl font-black sm:text-3xl">휴가</h1>
         </div>
       </header>
 
@@ -468,21 +466,8 @@ export default function LeavePage() {
                 )}
               </div>
             </div>
-            <button
-              type="button"
-              aria-expanded={expandedSections.overnight}
-              aria-controls="overnight-content"
-              onClick={() => toggleSection("overnight")}
-              className="inline-flex min-h-10 shrink-0 items-center gap-1 rounded-md px-2 text-sm font-medium text-muted-foreground hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
-            >
-              <ChevronDown
-                aria-hidden="true"
-                className={`size-4 transition-transform ${expandedSections.overnight ? "rotate-180" : ""}`}
-              />
-              {expandedSections.overnight ? "숨기기" : "펼치기"}
-            </button>
           </div>
-          <div id="overnight-content" hidden={!expandedSections.overnight}>
+          <div>
             <div className="mt-4 flex justify-end">
               <Link
                 href="/events"
@@ -500,27 +485,14 @@ export default function LeavePage() {
             <div className="flex items-start gap-3">
               <BunnyIcon className="mt-1 h-5 w-auto" />
               <div>
-                <h2 id="regular-title" className="font-semibold">정기휴가 상세</h2>
+                <h2 id="regular-title" className="font-semibold">정기휴가</h2>
                 <p className="text-xs text-muted-foreground sm:text-sm">
                   총 {formatDays(data.settings.regularLeaveDays)}, 사용 {formatDays(data.regularLeaveUsedDays)}, 잔여 {formatDays(regularRemaining)}
                 </p>
               </div>
             </div>
-            <button
-              type="button"
-              aria-expanded={expandedSections.regular}
-              aria-controls="regular-content"
-              onClick={() => toggleSection("regular")}
-              className="inline-flex min-h-10 shrink-0 items-center gap-1 rounded-md px-2 text-sm font-medium text-muted-foreground hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
-            >
-              <ChevronDown
-                aria-hidden="true"
-                className={`size-4 transition-transform ${expandedSections.regular ? "rotate-180" : ""}`}
-              />
-              {expandedSections.regular ? "숨기기" : "펼치기"}
-            </button>
           </div>
-          <div id="regular-content" hidden={!expandedSections.regular}>
+          <div>
             <form onSubmit={saveRegularUsage} className="mt-4 flex flex-wrap items-end gap-3">
               <label htmlFor="regularUsage" className="min-w-40 flex-1 space-y-3 text-sm font-medium">
                 사용일수
@@ -602,7 +574,7 @@ export default function LeavePage() {
             )}
             <ul className="mt-4 divide-y divide-dashed divide-border">
               {sortedRewardLeaves.map((leave) => (
-                <li key={leave.id} className="flex items-start justify-between gap-3 py-4">
+                <li key={leave.id} className="flex items-start justify-between gap-1 py-4 sm:gap-3">
                   <div className="min-w-0">
                     <p className="font-medium">{leave.name}</p>
                     <p className="mt-1 text-xs text-muted-foreground sm:text-sm">
@@ -611,7 +583,7 @@ export default function LeavePage() {
                     <p className="mt-1 text-xs text-muted-foreground">획득일 {leave.grantedAt}</p>
                     {leave.memo && <p className="mt-2 whitespace-pre-wrap text-sm">{leave.memo}</p>}
                   </div>
-                  <div className="flex shrink-0 gap-1">
+                  <div className="flex shrink-0 gap-0.5 sm:gap-1">
                     <button
                       type="button"
                       aria-label={`${leave.name} 수정`}
@@ -681,7 +653,7 @@ export default function LeavePage() {
             )}
             <ul className="mt-4 divide-y divide-dashed divide-border">
               {sortedOtherLeaves.map((leave) => (
-                <li key={leave.id} className="flex items-start justify-between gap-3 py-4">
+                <li key={leave.id} className="flex items-start justify-between gap-1 py-4 sm:gap-3">
                   <div className="min-w-0">
                     <p className="font-medium">{leave.name}</p>
                     <p className="mt-1 text-xs text-muted-foreground sm:text-sm">
@@ -690,7 +662,7 @@ export default function LeavePage() {
                     <p className="mt-1 text-xs text-muted-foreground">획득일 {leave.grantedAt}</p>
                     {leave.memo && <p className="mt-2 whitespace-pre-wrap text-sm">{leave.memo}</p>}
                   </div>
-                  <div className="flex shrink-0 gap-1">
+                  <div className="flex shrink-0 gap-0.5 sm:gap-1">
                     <button
                       type="button"
                       aria-label={`${leave.name} 수정`}

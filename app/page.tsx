@@ -34,10 +34,10 @@ export default function Home() {
     <div className="space-y-8">
       <header className="flex items-center justify-between gap-4 border-b-2 border-[#1e2d30] pb-4">
         <div className="flex items-center gap-4">
-          <span className="hud-panel grid size-12 shrink-0 place-items-center text-[#142326]">
-            <PixelIcon name="home" className="size-6" />
+          <span className="hud-panel grid size-10 shrink-0 place-items-center text-[#142326] sm:size-12">
+            <PixelIcon name="home" className="size-5 sm:size-6" />
           </span>
-          <h1 className="sky-title sky-title--home text-3xl font-black">홈</h1>
+          <h1 className="sky-title sky-title--home text-2xl font-black sm:text-3xl">홈</h1>
         </div>
         <span className="hud-panel px-2 py-1 text-xs font-bold tabular-nums">
           {todayLabel}

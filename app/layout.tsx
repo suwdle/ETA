@@ -34,12 +34,9 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
       <body className="min-h-svh bg-background text-foreground">
         <div className="mx-auto flex min-h-svh w-full max-w-3xl flex-col">
           <header className="sky-topbar sticky top-0 z-20">
-            <div className="mx-auto flex h-[4.5rem] max-w-3xl items-center gap-3 px-5 sm:px-8">
+            <div className="mx-auto flex h-12 max-w-3xl items-center gap-2 px-4 sm:h-[4.5rem] sm:gap-3 sm:px-8">
               <div className="leading-tight">
-                <p className="pixel-outline-text text-xl font-black tracking-[-0.06em] sm:text-2xl">ETA</p>
-                <p className="mt-0.5 text-[9px] font-bold tracking-[0.18em] text-muted-foreground sm:text-[10px]">
-                  Essential Timetable for Airforce
-                </p>
+                <p className="pixel-outline-text text-lg font-black tracking-[-0.06em] sm:text-2xl">ETA</p>
               </div>
               <AuthActions />
             </div>

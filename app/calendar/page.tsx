@@ -114,7 +114,6 @@ export default function CalendarPage() {
   const [selectedDateColor, setSelectedDateColor] = useState(calendarSelectionColors[0]);
   const [calendarFilter, setCalendarFilter] = useState<CalendarFilter>("all");
   const [isCategoryFilterExpanded, setIsCategoryFilterExpanded] = useState(true);
-  const [isSelectedDateExpanded, setIsSelectedDateExpanded] = useState(true);
   const today = startOfDay(new Date());
 
   const gridStart = startOfWeek(startOfMonth(displayedMonth), { weekStartsOn: 0 });
@@ -174,11 +173,11 @@ export default function CalendarPage() {
   return (
     <section aria-labelledby="calendar-title" className="space-y-5">
       <header className="flex items-center gap-4 border-b-2 border-[#1e2d30] pb-4">
-        <span className="hud-panel grid size-12 shrink-0 place-items-center text-[#142326]">
-          <PixelIcon name="calendar" className="size-6" />
+        <span className="hud-panel grid size-10 shrink-0 place-items-center text-[#142326] sm:size-12">
+          <PixelIcon name="calendar" className="size-5 sm:size-6" />
         </span>
         <div>
-          <h1 id="calendar-title" className="sky-title sky-title--calendar text-3xl font-black">캘린더</h1>
+          <h1 id="calendar-title" className="sky-title sky-title--calendar text-2xl font-black sm:text-3xl">캘린더</h1>
         </div>
       </header>
 
@@ -363,27 +362,12 @@ export default function CalendarPage() {
           <h2 id="selected-date-title" className="text-sm font-medium sm:text-lg sm:font-semibold">
             {format(selectedDate, "M월 d일 (EEEE)", { locale: ko })}
           </h2>
-          <div className="flex items-center gap-3">
-            {isSameDay(selectedDate, today) && (
-              <span className="text-xs font-medium text-primary">오늘</span>
-            )}
-            <button
-              type="button"
-              aria-expanded={isSelectedDateExpanded}
-              aria-controls="selected-date-content"
-              onClick={() => setIsSelectedDateExpanded((expanded) => !expanded)}
-              className="inline-flex min-h-10 items-center gap-1 rounded-md px-2 text-sm font-medium text-muted-foreground hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
-            >
-              <ChevronDown
-                aria-hidden="true"
-                className={`size-4 transition-transform ${isSelectedDateExpanded ? "rotate-180" : ""}`}
-              />
-              {isSelectedDateExpanded ? "숨기기" : "펼치기"}
-            </button>
-          </div>
+          {isSameDay(selectedDate, today) && (
+            <span className="text-xs font-medium text-primary">오늘</span>
+          )}
         </div>
 
-        <div id="selected-date-content" hidden={!isSelectedDateExpanded}>
+        <div>
           {hasPerformanceOvernight && (
             <div className="mt-3 flex items-center gap-2 rounded-md bg-[#d9f3ff] px-3 py-2 text-sm text-[#142326]">
               <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-[#142326]" />

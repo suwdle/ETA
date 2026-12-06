@@ -124,11 +124,11 @@ export default function SettingsPage() {
   return (
     <section aria-labelledby="settings-title" className="space-y-8">
       <header className="flex items-center gap-4 border-b-2 border-[#1e2d30] pb-4">
-        <span className="hud-panel grid size-12 shrink-0 place-items-center text-[#142326]">
-          <PixelIcon name="settings" className="size-6" />
+        <span className="hud-panel grid size-10 shrink-0 place-items-center text-[#142326] sm:size-12">
+          <PixelIcon name="settings" className="size-5 sm:size-6" />
         </span>
         <div>
-          <h1 id="settings-title" className="sky-title sky-title--settings text-3xl font-black">
+          <h1 id="settings-title" className="sky-title sky-title--settings text-2xl font-black sm:text-3xl">
             설정
           </h1>
         </div>

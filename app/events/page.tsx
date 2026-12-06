@@ -4,7 +4,6 @@ import { useState, type FormEvent } from "react";
 import { format, parseISO } from "date-fns";
 import {
   BedDouble,
-  ChevronDown,
   Clock3,
   Pencil,
   Plus,
@@ -183,7 +182,6 @@ export default function EventsPage() {
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [deleteError, setDeleteError] = useState("");
   const [isFormOpen, setIsFormOpen] = useState(false);
-  const [isEventsExpanded, setIsEventsExpanded] = useState(true);
   const [eventFilter, setEventFilter] = useState<EventFilter>("all");
 
   const nextPerformanceDate = calculateNextPerformanceOvernight(
@@ -272,11 +270,11 @@ export default function EventsPage() {
     <section aria-labelledby="events-title" className="space-y-6">
       <header className="flex items-center justify-between gap-3 border-b-2 border-[#1e2d30] pb-4">
         <div className="flex items-center gap-4">
-          <span className="hud-panel grid size-12 shrink-0 place-items-center text-[#142326]">
-            <PixelIcon name="events" className="size-6" />
+          <span className="hud-panel grid size-10 shrink-0 place-items-center text-[#142326] sm:size-12">
+            <PixelIcon name="events" className="size-5 sm:size-6" />
           </span>
           <div>
-            <h1 id="events-title" className="sky-title sky-title--events text-3xl font-black">일정</h1>
+            <h1 id="events-title" className="sky-title sky-title--events text-2xl font-black sm:text-3xl">일정</h1>
           </div>
         </div>
         <button
@@ -518,21 +516,8 @@ export default function EventsPage() {
               등록된 일정 <span className="text-sm font-semibold text-muted-foreground">({filteredEvents.length})</span>
             </h2>
           </div>
-          <button
-            type="button"
-            aria-expanded={isEventsExpanded}
-            aria-controls="event-list-content"
-            onClick={() => setIsEventsExpanded((expanded) => !expanded)}
-            className="inline-flex min-h-10 shrink-0 items-center gap-1 rounded-md px-2 text-sm font-medium text-muted-foreground hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
-          >
-            <ChevronDown
-              aria-hidden="true"
-              className={`size-4 transition-transform ${isEventsExpanded ? "rotate-180" : ""}`}
-            />
-            {isEventsExpanded ? "숨기기" : "펼치기"}
-          </button>
         </div>
-        <div id="event-list-content" hidden={!isEventsExpanded}>
+        <div>
           <div aria-label="일정 카테고리 필터" className="flex flex-wrap gap-2 py-4" role="group">
             {eventFilters.map(({ value, label }) => (
               <button
@@ -561,7 +546,7 @@ export default function EventsPage() {
               {filteredEvents.map((event) => {
                 const connection = getLeaveConnectionLabel(event, data);
                 return (
-                  <li key={event.id} className="flex items-start justify-between gap-3 py-4">
+                  <li key={event.id} className="flex items-start justify-between gap-1 py-4 sm:gap-3">
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
                         <h2 className="break-words font-medium">{event.title}</h2>
@@ -578,7 +563,7 @@ export default function EventsPage() {
                       {event.proposer && <p className="mt-1 text-sm text-muted-foreground">제안자 · {event.proposer}</p>}
                       {event.description && <p className="mt-2 whitespace-pre-wrap break-words text-sm text-muted-foreground">{event.description}</p>}
                     </div>
-                    <div className="flex shrink-0 gap-1">
+                    <div className="flex shrink-0 gap-0.5 sm:gap-1">
                       <button
                         type="button"
                         aria-label={`${event.title} 수정`}
