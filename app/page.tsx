@@ -52,13 +52,15 @@ export default function Home() {
         aria-labelledby="today-events-title"
         className="hud-panel p-4 sm:p-5"
       >
-        <div className="flex items-center justify-between gap-3">
+        <div className="flex items-start justify-between gap-3">
           <div>
             <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-primary">Today / {todayLabel}</p>
             <h2 id="today-events-title" className="mt-1 text-lg font-black">오늘 일정</h2>
           </div>
-          <Link href="/events" className="inline-flex min-h-9 items-center gap-1 text-sm font-bold text-muted-foreground hover:text-foreground">
-            전체 일정 <ArrowRight aria-hidden="true" className="size-4" />
+          <Link href="/events" className="inline-flex min-h-9 shrink-0 items-start text-sm font-bold text-muted-foreground hover:text-foreground">
+            <span className="inline-flex items-center gap-1 leading-none">
+              전체 일정 <ArrowRight aria-hidden="true" className="size-4" />
+            </span>
           </Link>
         </div>
         {!isReady ? (

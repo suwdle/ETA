@@ -38,12 +38,12 @@ export function AuthActions() {
     <div className="ml-auto flex items-center gap-2">
       {errorMessage && <span className="text-[11px] text-destructive sm:text-xs" role="alert">{errorMessage}</span>}
       <button
-        className="min-h-9 rounded-lg border border-border px-3 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-60 sm:text-sm"
+        className="min-h-9 rounded-lg border border-border px-3 text-[9px] font-medium text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-60 sm:text-sm"
         disabled={isSigningOut}
         onClick={() => void signOut()}
         type="button"
       >
-        {isSigningOut ? "로그아웃 중..." : "로그아웃"}
+        {isSigningOut ? "...." : "Logout"}
       </button>
     </div>
   );

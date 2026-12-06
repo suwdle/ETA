@@ -139,7 +139,7 @@ export function DDayCard({ serviceStartDate, dischargeDate, isReady }: DDayCardP
                   </p>
                   <div
                     aria-label="프로그레스바 캐릭터 선택"
-                    className="mt-2 grid grid-cols-5 gap-2"
+                    className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-5"
                     role="group"
                   >
                     {progressBarVariants.map((variant, index) => {
