@@ -67,7 +67,7 @@ export function DDayCard({ serviceStartDate, dischargeDate, isReady }: DDayCardP
         </p>
         {isReady && hasDischargeDate ? (
           <>
-            <h2 id="dday-title" className="mt-5 text-6xl font-black leading-none tracking-[-0.06em] tabular-nums sm:text-7xl">
+            <h2 id="dday-title" className="mt-5 text-center text-5xl font-black leading-none tracking-[-0.06em] tabular-nums sm:text-left sm:text-7xl">
               {getDDayLabel(calculateDDay(dischargeDate))}
             </h2>
             <p className="mt-4 text-sm font-medium text-[#445a5f]">

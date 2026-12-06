@@ -578,7 +578,8 @@ export default function LeavePage() {
                   <div className="min-w-0">
                     <p className="font-medium">{leave.name}</p>
                     <p className="mt-1 text-xs text-muted-foreground sm:text-sm">
-                      {formatDays(leave.grantedDays)} 부여 · {formatDays(leave.usedDays)} 사용 · {formatDays(calculateRemainingLeave(leave.grantedDays, leave.usedDays))} 남음
+                      {formatDays(leave.grantedDays)} 부여 · {formatDays(leave.usedDays)} 사용
+                      <span className="hidden sm:inline"> · {formatDays(calculateRemainingLeave(leave.grantedDays, leave.usedDays))} 남음</span>
                     </p>
                     <p className="mt-1 text-xs text-muted-foreground">획득일 {leave.grantedAt}</p>
                     {leave.memo && <p className="mt-2 whitespace-pre-wrap text-sm">{leave.memo}</p>}
@@ -657,7 +658,8 @@ export default function LeavePage() {
                   <div className="min-w-0">
                     <p className="font-medium">{leave.name}</p>
                     <p className="mt-1 text-xs text-muted-foreground sm:text-sm">
-                      {formatDays(leave.grantedDays)} 부여 · {formatDays(leave.usedDays)} 사용 · {formatDays(calculateRemainingLeave(leave.grantedDays, leave.usedDays))} 남음
+                      {formatDays(leave.grantedDays)} 부여 · {formatDays(leave.usedDays)} 사용
+                      <span className="hidden sm:inline"> · {formatDays(calculateRemainingLeave(leave.grantedDays, leave.usedDays))} 남음</span>
                     </p>
                     <p className="mt-1 text-xs text-muted-foreground">획득일 {leave.grantedAt}</p>
                     {leave.memo && <p className="mt-2 whitespace-pre-wrap text-sm">{leave.memo}</p>}

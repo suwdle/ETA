@@ -73,6 +73,23 @@ function formatDisplayDate(dateString: string): string {
     : dateString;
 }
 
+function formatDisplayDateRange(startDate: string, endDate: string): string {
+  const formattedStartDate = formatDisplayDate(startDate);
+  if (startDate === endDate) return formattedStartDate;
+
+  if (isValidDateString(startDate) && isValidDateString(endDate)) {
+    const parsedStartDate = parseISO(startDate);
+    const parsedEndDate = parseISO(endDate);
+    const formattedEndDate =
+      format(parsedStartDate, "yyyy") === format(parsedEndDate, "yyyy")
+        ? format(parsedEndDate, "MM.dd")
+        : formatDisplayDate(endDate);
+    return `${formattedStartDate} ~ ${formattedEndDate}`;
+  }
+
+  return `${formattedStartDate} ~ ${formatDisplayDate(endDate)}`;
+}
+
 function getEventTypeLabel(event: Event): string {
   if (event.type === "LEAVE" || event.leaveId || event.rewardLeaveId) return "휴가";
   if (event.type === "OVERNIGHT" || event.overnightId) return "외박";
@@ -91,6 +108,19 @@ function getEventStatusLabel(status: Event["status"]): string {
       return "확정";
     case "COMPLETED":
       return "완료";
+  }
+}
+
+function getEventStatusColor(status: Event["status"]): string {
+  switch (status) {
+    case "CONFIRMED":
+      return "bg-green-100 text-green-800";
+    case "COMPLETED":
+      return "bg-fuchsia-100 text-fuchsia-800";
+    case "PROPOSED":
+      return "bg-gray-100 text-gray-700";
+    case "REJECTED":
+      return "bg-red-100 text-red-800";
   }
 }
 
@@ -392,18 +422,18 @@ export default function CalendarPage() {
               {selectedDateEvents.map((event) => {
                 const kind = getEventKind(event);
                 const tone = getEventTone(kind);
-                const dateRange = event.startDate === event.endDate
-                  ? formatDisplayDate(event.startDate)
-                  : `${formatDisplayDate(event.startDate)} ~ ${formatDisplayDate(event.endDate)}`;
+                const dateRange = formatDisplayDateRange(event.startDate, event.endDate);
                 return (
                   <li key={event.id} className="flex items-start gap-3 py-3">
                     <span aria-hidden="true" className={`mt-2 size-2 shrink-0 rounded-full ${tone.dot}`} />
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                         <h3 className="break-words text-sm font-medium">{event.title || getEventTypeLabel(event)}</h3>
-                        <span className="text-xs text-muted-foreground">{getEventStatusLabel(event.status)}</span>
+                        <span className={`rounded-sm px-2 py-0.5 font-sans text-xs ${getEventStatusColor(event.status)}`}>
+                          {getEventStatusLabel(event.status)}
+                        </span>
                       </div>
-                      <p className="mt-1 flex items-center gap-1 text-xs text-muted-foreground">
+                      <p className="mt-1 flex items-center gap-1 text-[11px] text-muted-foreground sm:text-xs">
                         <Clock3 aria-hidden="true" className="size-3 shrink-0" />
                         {getEventTypeLabel(event)} · {dateRange}
                       </p>
