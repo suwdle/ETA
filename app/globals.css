@@ -238,6 +238,55 @@ input[aria-invalid="true"] {
   color: #142326;
 }
 
+.dday-progress-sparkle {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  background: #fff;
+  box-shadow:
+    0 -5px 0 -1px #fff,
+    0 5px 0 -1px #fff,
+    -5px 0 0 -1px #fff,
+    5px 0 0 -1px #fff;
+  filter: drop-shadow(0 0 2px rgba(255, 255, 255, 0.9));
+  transform: translate(-50%, -50%);
+  animation: dday-progress-twinkle 800ms steps(2, end) infinite alternate;
+}
+
+@keyframes dday-progress-twinkle {
+  from {
+    opacity: 0.2;
+    transform: translate(-50%, -50%) scale(0.65);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.1);
+  }
+}
+
+.dday-progress-character {
+  animation: dday-progress-float 1.2s ease-in-out infinite alternate;
+  transform-origin: center bottom;
+}
+
+@keyframes dday-progress-float {
+  from {
+    transform: translateY(0) rotate(-1deg);
+  }
+
+  to {
+    transform: translateY(-2px) rotate(1.5deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dday-progress-character,
+  .dday-progress-sparkle {
+    animation: none;
+  }
+}
+
 .pixel-sparkle {
   width: 4px;
   height: 4px;

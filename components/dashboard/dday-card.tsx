@@ -1,4 +1,5 @@
-import { useEffect, useRef } from "react";
+import Image from "next/image";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { format, parseISO } from "date-fns";
 import { ArrowUpRight } from "lucide-react";
@@ -8,7 +9,20 @@ import {
   isValidDateString,
 } from "@/lib/discharge";
 
-const progressBarColors = ["#0085fe", "#ff83b3", "#fafe51", "#20ff6d", "#fe68fb"];
+const progressBarVariants = [
+  { color: "#0085fe", image: "/minji.svg", width: 905, height: 968 },
+  { color: "#ff83b3", image: "/hanni.svg", width: 1343, height: 1030 },
+  { color: "#fafe51", image: "/dani.svg", width: 1094, height: 1000 },
+  { color: "#20ff6d", image: "/haerin.svg", width: 971, height: 937 },
+  { color: "#fe68fb", image: "/hyein.svg", width: 1155, height: 969 },
+];
+
+interface ProgressSparkleStyle {
+  left: string;
+  top: string;
+  animationDelay: string;
+  animationDuration: string;
+}
 
 interface DDayCardProps {
   serviceStartDate: string;
@@ -20,14 +34,26 @@ export function DDayCard({ serviceStartDate, dischargeDate, isReady }: DDayCardP
   const hasDischargeDate = isValidDateString(dischargeDate);
   const hasServiceStartDate = isValidDateString(serviceStartDate);
   const serviceProgress = calculateServiceProgress(serviceStartDate, dischargeDate);
-  const progressBarRef = useRef<HTMLDivElement>(null);
+  const [progressBarVariantIndex, setProgressBarVariantIndex] = useState(0);
+  const [progressSparkles, setProgressSparkles] = useState<ProgressSparkleStyle[]>([]);
+  const hasSelectedProgressBarVariant = useRef(false);
 
   useEffect(() => {
-    if (serviceProgress === null || !progressBarRef.current) return;
+    if (serviceProgress === null || hasSelectedProgressBarVariant.current) return;
 
-    const colorIndex = Math.floor(Math.random() * progressBarColors.length);
-    progressBarRef.current.style.backgroundColor = progressBarColors[colorIndex];
+    hasSelectedProgressBarVariant.current = true;
+    setProgressBarVariantIndex(Math.floor(Math.random() * progressBarVariants.length));
+    setProgressSparkles(
+      Array.from({ length: 8 }, () => ({
+        left: `${Math.round(4 + Math.random() * 92)}%`,
+        top: `${Math.round(12 + Math.random() * 76)}%`,
+        animationDelay: `-${Math.round(Math.random() * 1200)}ms`,
+        animationDuration: `${Math.round(550 + Math.random() * 800)}ms`,
+      })),
+    );
   }, [serviceProgress]);
+
+  const progressBarVariant = progressBarVariants[progressBarVariantIndex];
 
   return (
     <section
@@ -58,7 +84,7 @@ export function DDayCard({ serviceStartDate, dischargeDate, isReady }: DDayCardP
             </p>
             {serviceProgress !== null ? (
               <div className="mt-5">
-                <div className="mb-2 flex items-center justify-between gap-3 text-sm">
+                <div className="mb-12 flex items-center justify-between gap-3 text-sm">
                   <span className="font">지금까지</span>
                   <span className="font-black tabular-nums">{serviceProgress.toFixed(1)}%</span>
                 </div>
@@ -68,13 +94,53 @@ export function DDayCard({ serviceStartDate, dischargeDate, isReady }: DDayCardP
                   aria-valuemin={0}
                   aria-valuemax={100}
                   aria-valuenow={serviceProgress}
-                  className="h-4 overflow-hidden border-2 border-[#1e2d30] bg-[#eef8fb]"
+                  className="relative h-6 overflow-visible border-2 border-[#1e2d30] bg-[#eef8fb]"
                 >
-                  <div
-                    className="h-full bg-primary transition-[width]"
-                    style={{ width: `${serviceProgress}%` }}
-                    ref={progressBarRef}
-                  />
+                  <span aria-hidden="true" className="absolute inset-[2px] z-[1] block overflow-visible">
+                    <span className="absolute inset-0 bg-[#eef8fb]" />
+                    <span
+                      className="absolute inset-y-0 left-0 z-10 transition-[width] duration-700 ease-out"
+                      style={{
+                        width: `${serviceProgress}%`,
+                        backgroundColor: progressBarVariant.color,
+                      }}
+                    />
+                    {serviceProgress > 0 && (
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-y-0 left-0 z-[15] overflow-visible transition-[width] duration-700 ease-out"
+                        style={{ width: `${serviceProgress}%` }}
+                      >
+                        {progressSparkles.map((sparkle, index) => (
+                          <span
+                            key={index}
+                            className="dday-progress-sparkle"
+                            style={sparkle}
+                          />
+                        ))}
+                      </span>
+                    )}
+                    <span
+                      className="pointer-events-none absolute bottom-[-8px] z-20 inline-flex transition-[left] duration-700 ease-out"
+                      style={{
+                        left: `${serviceProgress}%`,
+                        transform:
+                          serviceProgress === 0
+                            ? "translateX(0)"
+                            : serviceProgress === 100
+                              ? "translateX(-100%)"
+                              : "translateX(-50%)",
+                      }}
+                    >
+                      <Image
+                        alt=""
+                        className="dday-progress-character h-14 w-auto max-w-none"
+                        height={progressBarVariant.height}
+                        src={progressBarVariant.image}
+                        width={progressBarVariant.width}
+                      />
+                    </span>
+                  </span>
                 </div>
               </div>
             ) : (
