@@ -21,7 +21,7 @@ begin
      and id <> new.id;
 
   if tg_op = 'INSERT' and other_granted_days + new.granted_days > 18 then
-    raise exception '포상휴가 총 부여일수는 18일을 초과할 수 없습니다.'
+    raise exception '포상휴가 총 획득일수는 18일을 초과할 수 없습니다.'
       using errcode = '23514';
   end if;
 
@@ -31,7 +31,7 @@ begin
        new.user_id is distinct from old.user_id
        or new.granted_days > old.granted_days
      ) then
-    raise exception '포상휴가 총 부여일수는 18일을 초과할 수 없습니다.'
+    raise exception '포상휴가 총 획득일수는 18일을 초과할 수 없습니다.'
       using errcode = '23514';
   end if;
 

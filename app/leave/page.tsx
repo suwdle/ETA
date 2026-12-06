@@ -191,8 +191,8 @@ export default function LeavePage() {
     ) {
       setRewardError(
         increasesBeyondLimit
-          ? `포상휴가의 총 부여일수는 ${REWARD_LEAVE_MAX_DAYS}일을 넘을 수 없습니다.`
-          : "포상명과 부여일수 및 사용일수는 정수로 입력하고, 사용일수는 부여일수를 넘지 않게 해 주세요.",
+          ? `포상휴가의 총 획득일수는 ${REWARD_LEAVE_MAX_DAYS}일을 넘을 수 없습니다.`
+          : "포상명과 획득일수 및 사용일수는 정수로 입력하고, 사용일수는 획득일수를 넘지 않게 해 주세요.",
       );
       return;
     }
@@ -241,7 +241,7 @@ export default function LeavePage() {
       grantedDays < linkedUsage ||
       !otherDraft.grantedAt
     ) {
-      setOtherError("휴가명과 부여일수 및 사용일수는 정수로 입력하고, 사용일수는 부여일수를 넘지 않게 해 주세요.");
+      setOtherError("휴가명과 획득일수 및 사용일수는 정수로 입력하고, 사용일수는 획득일수를 넘지 않게 해 주세요.");
       return;
     }
 
@@ -335,7 +335,7 @@ export default function LeavePage() {
             />
           </label>
           <label className="space-y-3 text-sm font-medium">
-            부여일수
+            획득일수
             <input
               required
               type="number"
@@ -367,7 +367,7 @@ export default function LeavePage() {
             />
           </label>
           <label className="space-y-3 text-sm font-medium">
-            부여일
+            획득일
             <input
               required
               type="date"
@@ -454,15 +454,15 @@ export default function LeavePage() {
                 <h2 id="overnight-title" className="font-semibold">성과제외박</h2>
                 {nextOvernightDate ? (
                   <>
-                    <p className="mt-1 text-sm text-muted-foreground">
+                    <p className="mt-1 text-xs text-muted-foreground sm:text-sm">
                       다음 주기 {formatDisplayDate(nextOvernightDate)}
                     </p>
-                    <p className="text-sm text-muted-foreground">
+                    <p className="text-xs text-muted-foreground sm:text-sm">
                       {data.settings.performanceOvernightNights}박 {data.settings.performanceOvernightDays}일 · {data.settings.performanceOvernightCycleWeeks}주 주기
                     </p>
                   </>
                 ) : (
-                  <p className="mt-1 text-sm text-muted-foreground">
+                  <p className="mt-1 text-xs text-muted-foreground sm:text-sm">
                     기준일과 주기 설정 후 다음 가능일이 표시됩니다.
                   </p>
                 )}
@@ -501,7 +501,7 @@ export default function LeavePage() {
               <BunnyIcon className="mt-1 h-5 w-auto" />
               <div>
                 <h2 id="regular-title" className="font-semibold">정기휴가 상세</h2>
-                <p className="text-sm text-muted-foreground">
+                <p className="text-xs text-muted-foreground sm:text-sm">
                   총 {formatDays(data.settings.regularLeaveDays)}, 사용 {formatDays(data.regularLeaveUsedDays)}, 잔여 {formatDays(regularRemaining)}
                 </p>
               </div>
@@ -554,13 +554,13 @@ export default function LeavePage() {
               <BunnyIcon className="mt-1 h-5 w-auto" />
               <div>
                 <h2 id="reward-title" className="font-semibold">포상휴가 상세</h2>
-                <p className="text-sm text-muted-foreground">
-                  총 부여 {formatDays(rewardGrantedTotal)} / {formatDays(REWARD_LEAVE_MAX_DAYS)}
+                <p className="text-xs text-muted-foreground sm:text-sm">
+                  획득 {formatDays(rewardGrantedTotal)} / {formatDays(REWARD_LEAVE_MAX_DAYS)}
                   {" · "}잔여 {formatDays(rewardRemaining)}
                 </p>
                 {rewardGrantedTotal > REWARD_LEAVE_MAX_DAYS && (
                   <p className="text-xs text-destructive" role="alert">
-                    기록된 총 부여량이 18일 상한을 초과합니다. 기존 포상 기록을 확인해 주세요.
+                    기록된 획득량이 18일 상한을 초과합니다. 기존 포상 기록을 확인해 주세요.
                   </p>
                 )}
               </div>
@@ -605,10 +605,10 @@ export default function LeavePage() {
                 <li key={leave.id} className="flex items-start justify-between gap-3 py-4">
                   <div className="min-w-0">
                     <p className="font-medium">{leave.name}</p>
-                    <p className="mt-1 text-sm text-muted-foreground">
+                    <p className="mt-1 text-xs text-muted-foreground sm:text-sm">
                       {formatDays(leave.grantedDays)} 부여 · {formatDays(leave.usedDays)} 사용 · {formatDays(calculateRemainingLeave(leave.grantedDays, leave.usedDays))} 남음
                     </p>
-                    <p className="mt-1 text-xs text-muted-foreground">부여일 {leave.grantedAt}</p>
+                    <p className="mt-1 text-xs text-muted-foreground">획득일 {leave.grantedAt}</p>
                     {leave.memo && <p className="mt-2 whitespace-pre-wrap text-sm">{leave.memo}</p>}
                   </div>
                   <div className="flex shrink-0 gap-1">
@@ -642,7 +642,7 @@ export default function LeavePage() {
               <BunnyIcon className="mt-1 h-5 w-auto" />
               <div>
                 <h2 id="other-title" className="font-semibold">기타휴가 상세</h2>
-                <p className="text-sm text-muted-foreground">총 잔여 {formatDays(otherRemaining)}</p>
+                <p className="text-xs text-muted-foreground sm:text-sm">총 잔여 {formatDays(otherRemaining)}</p>
               </div>
             </div>
             <button
@@ -684,10 +684,10 @@ export default function LeavePage() {
                 <li key={leave.id} className="flex items-start justify-between gap-3 py-4">
                   <div className="min-w-0">
                     <p className="font-medium">{leave.name}</p>
-                    <p className="mt-1 text-sm text-muted-foreground">
+                    <p className="mt-1 text-xs text-muted-foreground sm:text-sm">
                       {formatDays(leave.grantedDays)} 부여 · {formatDays(leave.usedDays)} 사용 · {formatDays(calculateRemainingLeave(leave.grantedDays, leave.usedDays))} 남음
                     </p>
-                    <p className="mt-1 text-xs text-muted-foreground">부여일 {leave.grantedAt}</p>
+                    <p className="mt-1 text-xs text-muted-foreground">획득일 {leave.grantedAt}</p>
                     {leave.memo && <p className="mt-2 whitespace-pre-wrap text-sm">{leave.memo}</p>}
                   </div>
                   <div className="flex shrink-0 gap-1">
