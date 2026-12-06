@@ -80,11 +80,11 @@ export function LoginForm() {
   const isSignup = mode === "signup";
 
   return (
-    <div className="hud-panel space-y-4 p-5">
+    <div className="hud-panel space-y-4 p-4 sm:p-5">
       <div className="grid grid-cols-2 rounded-lg bg-muted p-1">
         <button
           aria-pressed={!isSignup}
-          className={`min-h-10 rounded-md px-3 text-sm font-medium ${
+          className={`min-h-11 rounded-md px-3 text-sm font-medium sm:min-h-10 ${
             !isSignup ? "bg-[#eef8fb] text-foreground shadow-sm" : "text-muted-foreground"
           }`}
           onClick={() => changeMode("login")}
@@ -94,7 +94,7 @@ export function LoginForm() {
         </button>
         <button
           aria-pressed={isSignup}
-          className={`min-h-10 rounded-md px-3 text-sm font-medium ${
+          className={`min-h-11 rounded-md px-3 text-sm font-medium sm:min-h-10 ${
             isSignup ? "bg-[#eef8fb] text-foreground shadow-sm" : "text-muted-foreground"
           }`}
           onClick={() => changeMode("signup")}
@@ -109,7 +109,7 @@ export function LoginForm() {
           이메일
           <input
             autoComplete="email"
-            className="min-h-11 w-full rounded-lg border border-input bg-background px-3 font-normal outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+            className="min-h-12 w-full rounded-lg border border-input bg-background px-3 text-[13px] font-normal outline-none focus-visible:ring-3 focus-visible:ring-ring/50 sm:min-h-11 sm:text-sm"
             id="login-email"
             onChange={(event) => setEmail(event.target.value)}
             required
@@ -122,7 +122,7 @@ export function LoginForm() {
           비밀번호
           <input
             autoComplete={isSignup ? "new-password" : "current-password"}
-            className="min-h-11 w-full rounded-lg border border-input bg-background px-3 font-normal outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+            className="min-h-12 w-full rounded-lg border border-input bg-background px-3 text-base font-normal outline-none focus-visible:ring-3 focus-visible:ring-ring/50 sm:min-h-11 sm:text-sm"
             id="login-password"
             minLength={8}
             onChange={(event) => setPassword(event.target.value)}
@@ -140,7 +140,7 @@ export function LoginForm() {
             비밀번호 확인
             <input
               autoComplete="new-password"
-              className="min-h-11 w-full rounded-lg border border-input bg-background px-3 font-normal outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+              className="min-h-12 w-full rounded-lg border border-input bg-background px-3 text-base font-normal outline-none focus-visible:ring-3 focus-visible:ring-ring/50 sm:min-h-11 sm:text-sm"
               id="confirm-password"
               minLength={8}
               onChange={(event) => setConfirmPassword(event.target.value)}
@@ -158,17 +158,17 @@ export function LoginForm() {
         )}
 
         <button
-          className="min-h-11 w-full rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-primary/85 disabled:cursor-not-allowed disabled:opacity-60"
+          className="min-h-12 w-full rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-primary/85 disabled:cursor-not-allowed disabled:opacity-60 sm:min-h-11"
           disabled={isSubmitting}
           type="submit"
         >
           {isSubmitting
             ? isSignup
               ? "가입 중..."
-              : "로그인 중..."
+              : "Loading..."
             : isSignup
               ? "회원가입"
-              : "로그인"}
+              : "Press Start"}
         </button>
       </form>
 
