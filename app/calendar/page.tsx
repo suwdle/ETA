@@ -39,7 +39,7 @@ function getRandomCalendarSelectionColor(currentColor: string): string {
 }
 
 type EventKind = "leave" | "overnight" | "general";
-type CalendarCategory = "leave-overnight" | "outing" | "general" | "proposal";
+type CalendarCategory = "leave-overnight" | "outing" | "general";
 type CalendarFilter = "all" | CalendarCategory;
 
 const calendarFilters: { value: CalendarFilter; label: string }[] = [
@@ -47,7 +47,6 @@ const calendarFilters: { value: CalendarFilter; label: string }[] = [
   { value: "leave-overnight", label: "휴가·외박" },
   { value: "outing", label: "외출" },
   { value: "general", label: "일반 일정" },
-  { value: "proposal", label: "일정 제안" },
 ];
 
 function getEventKind(event: Event): EventKind {
@@ -61,7 +60,6 @@ function getCalendarCategory(event: Event): CalendarCategory {
     return "leave-overnight";
   }
   if (event.type === "OUTING") return "outing";
-  if (event.type === "PROPOSAL") return "proposal";
   return "general";
 }
 
@@ -115,7 +113,7 @@ export default function CalendarPage() {
   const [selectedDate, setSelectedDate] = useState(() => startOfDay(new Date()));
   const [selectedDateColor, setSelectedDateColor] = useState(calendarSelectionColors[0]);
   const [calendarFilter, setCalendarFilter] = useState<CalendarFilter>("all");
-  const [isCalendarExpanded, setIsCalendarExpanded] = useState(true);
+  const [isCategoryFilterExpanded, setIsCategoryFilterExpanded] = useState(true);
   const [isSelectedDateExpanded, setIsSelectedDateExpanded] = useState(true);
   const today = startOfDay(new Date());
 
@@ -211,19 +209,6 @@ export default function CalendarPage() {
         <div className="flex items-center gap-2">
           <button
             type="button"
-            aria-expanded={isCalendarExpanded}
-            aria-controls="calendar-grid"
-            onClick={() => setIsCalendarExpanded((expanded) => !expanded)}
-            className="inline-flex min-h-10 items-center gap-1 rounded-md border border-border px-3 text-sm font-medium hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
-          >
-            <ChevronDown
-              aria-hidden="true"
-              className={`size-4 transition-transform ${isCalendarExpanded ? "rotate-180" : ""}`}
-            />
-            {isCalendarExpanded ? "달력 숨기기" : "달력 펼치기"}
-          </button>
-          <button
-            type="button"
             onClick={() => {
               const currentDate = startOfDay(new Date());
               setDisplayedMonth(startOfMonth(currentDate));
@@ -237,22 +222,43 @@ export default function CalendarPage() {
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div aria-label="일정 카테고리 필터" className="flex flex-wrap gap-2" role="group">
-          {calendarFilters.map(({ value, label }) => (
-            <button
-              key={value}
-              type="button"
-              aria-pressed={calendarFilter === value}
-              onClick={() => setCalendarFilter(value)}
-              className={`min-h-9 rounded-md border px-3 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-ring ${
-                calendarFilter === value
-                  ? "border-[#1e2d30] bg-[#1e2d30] text-white"
-                  : "border-border bg-[#f8fcfd] hover:bg-muted"
-              }`}
-            >
-              {label}
-            </button>
-          ))}
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            aria-expanded={isCategoryFilterExpanded}
+            aria-controls="calendar-category-filters"
+            onClick={() => setIsCategoryFilterExpanded((expanded) => !expanded)}
+            className="inline-flex min-h-9 items-center gap-1 rounded-md border border-border px-3 text-xs font-semibold hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
+          >
+            <ChevronDown
+              aria-hidden="true"
+              className={`size-4 transition-transform ${isCategoryFilterExpanded ? "rotate-180" : ""}`}
+            />
+            {isCategoryFilterExpanded ? "카테고리 숨기기" : "카테고리 펼치기"}
+          </button>
+          <div
+            id="calendar-category-filters"
+            aria-label="일정 카테고리 필터"
+            className="flex flex-wrap gap-2"
+            hidden={!isCategoryFilterExpanded}
+            role="group"
+          >
+            {calendarFilters.map(({ value, label }) => (
+              <button
+                key={value}
+                type="button"
+                aria-pressed={calendarFilter === value}
+                onClick={() => setCalendarFilter(value)}
+                className={`min-h-9 rounded-md border px-3 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-ring sm:font-semibold ${
+                  calendarFilter === value
+                    ? "border-[#1e2d30] bg-[#1e2d30] text-white"
+                    : "border-border bg-[#f8fcfd] hover:bg-muted"
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
         </div>
         <span className="inline-flex items-center gap-2 text-xs text-muted-foreground">
           <span aria-hidden="true" className="size-3 rounded-sm border border-[#db4380] bg-[#ffe0ed]" />
@@ -264,7 +270,6 @@ export default function CalendarPage() {
         id="calendar-grid"
         role="grid"
         aria-label={`${format(displayedMonth, "yyyy년 M월", { locale: ko })} 일정`}
-        hidden={!isCalendarExpanded}
         className="calendar-readable-font hud-panel overflow-hidden"
       >
         <div role="row" className="grid grid-cols-7 border-b border-[#cfd6dc] bg-secondary py-1 text-center text-xs font-bold text-secondary-foreground">
@@ -275,7 +280,7 @@ export default function CalendarPage() {
         {Array.from({ length: calendarDays.length / 7 }, (_, weekIndex) => {
           const week = calendarDays.slice(weekIndex * 7, weekIndex * 7 + 7);
           return (
-            <div key={format(week[0], "yyyy-MM-dd")} role="row" className="grid grid-cols-7 border-b border-border">
+            <div key={format(week[0], "yyyy-MM-dd")} role="row" className="grid grid-cols-7 border-b border-[#cfd6dc] last:border-b-0 sm:border-border sm:last:border-b">
               {week.map((day) => {
                 const dayKey = format(day, "yyyy-MM-dd");
                 const dayEvents = getEventsOnDay(day);
@@ -294,7 +299,7 @@ export default function CalendarPage() {
                 ].filter(Boolean).join(", ");
 
                 return (
-                  <div key={dayKey} role="gridcell" aria-selected={isSelected} className="min-w-0 border-r border-border last:border-r-0">
+                  <div key={dayKey} role="gridcell" aria-selected={isSelected} className="min-w-0 border-r-0 sm:border-r sm:border-border sm:last:border-r-0">
                     <button
                       type="button"
                       aria-label={accessibilityLabel}
@@ -330,9 +335,9 @@ export default function CalendarPage() {
                           const kind = getEventKind(calendarEvent);
                           const tone = getEventTone(kind);
                           return (
-                            <span key={calendarEvent.id} title={calendarEvent.title} className={`flex min-w-0 items-center gap-1 text-[10px] leading-3 ${tone.text}`}>
-                              <span aria-hidden="true" className={`size-1.5 shrink-0 rounded-full ${tone.dot}`} />
-                              <span className="truncate">{calendarEvent.title || getEventTypeLabel(calendarEvent)}</span>
+                            <span key={calendarEvent.id} title={calendarEvent.title} className={`flex min-w-0 items-start gap-1 text-[10px] leading-3 sm:items-center ${tone.text}`}>
+                              <span aria-hidden="true" className={`mt-[3px] size-1.5 shrink-0 rounded-full sm:mt-0 ${tone.dot}`} />
+                              <span className="min-w-0 break-words sm:truncate">{calendarEvent.title || getEventTypeLabel(calendarEvent)}</span>
                             </span>
                           );
                         })}
@@ -355,7 +360,7 @@ export default function CalendarPage() {
         className="hud-panel p-4"
       >
         <div className="flex items-center justify-between gap-3">
-          <h2 id="selected-date-title" className="text-lg font-semibold">
+          <h2 id="selected-date-title" className="text-sm font-medium sm:text-lg sm:font-semibold">
             {format(selectedDate, "M월 d일 (EEEE)", { locale: ko })}
           </h2>
           <div className="flex items-center gap-3">
