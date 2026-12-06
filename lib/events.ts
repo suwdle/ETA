@@ -1,3 +1,4 @@
+import { differenceInCalendarDays, parseISO } from "date-fns";
 import { isValidDateString } from "@/lib/discharge";
 import type {
   AppData,
@@ -63,10 +64,22 @@ function validateEvent(event: Event, data: AppData): string | undefined {
     return "시작 시간을 올바르게 입력해 주세요.";
   }
 
+  const durationDays =
+    differenceInCalendarDays(parseISO(event.endDate), parseISO(event.startDate)) + 1;
+  if (event.type === "OVERNIGHT" && durationDays > 3) {
+    return "외박 일정은 최대 2박 3일까지 등록할 수 있습니다.";
+  }
+
   if (event.type !== "LEAVE") return undefined;
   const leaveType = getLeaveType(event, data);
   if (!leaveType || !Number.isFinite(event.leaveDays) || (event.leaveDays ?? 0) <= 0) {
     return "휴가 종류와 0보다 큰 사용일수를 입력해 주세요.";
+  }
+  if (!Number.isInteger(event.leaveDays)) {
+    return "휴가 사용일수는 정수로 입력해 주세요.";
+  }
+  if ((event.leaveDays ?? 0) > durationDays) {
+    return `휴가 사용일수는 일정 기간인 ${durationDays}일을 초과할 수 없습니다.`;
   }
   if (leaveType === "REWARD" && !data.rewardLeaves.some((leave) => leave.id === event.rewardLeaveId)) {
     return "연결할 포상휴가를 선택해 주세요.";
@@ -75,13 +88,13 @@ function validateEvent(event: Event, data: AppData): string | undefined {
     leaveType === "OTHER" &&
     !data.leaves.some((leave) => leave.id === event.leaveId && leave.category === "OTHER")
   ) {
-    return "연결할 기타 휴가를 선택해 주세요.";
+    return "연결할 기타휴가를 선택해 주세요.";
   }
   if (leaveType === "REGULAR" && (event.leaveId || event.rewardLeaveId)) {
     return "정기휴가에는 별도의 휴가 기록을 연결할 수 없습니다.";
   }
   if (leaveType === "REWARD" && event.leaveId) return "포상휴가 연결 정보가 올바르지 않습니다.";
-  if (leaveType === "OTHER" && event.rewardLeaveId) return "기타 휴가 연결 정보가 올바르지 않습니다.";
+  if (leaveType === "OTHER" && event.rewardLeaveId) return "기타휴가 연결 정보가 올바르지 않습니다.";
   return undefined;
 }
 
@@ -135,7 +148,7 @@ function applyEventChange(
     return { ...leave, usedDays };
   });
   if (adjustedLeaves.some((leave) => leave.usedDays < 0 || leave.usedDays > leave.grantedDays)) {
-    return failure("기타 휴가 사용일수가 부여량을 초과합니다.");
+    return failure("기타휴가 사용일수가 부여량을 초과합니다.");
   }
 
   const nextData: AppData = {

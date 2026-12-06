@@ -18,14 +18,11 @@ import {
 import { ko } from "date-fns/locale";
 import { PixelIcon } from "@/components/pixel-icon";
 import {
-  BedDouble,
-  CalendarDays,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
   Clock3,
   Plus,
-  Umbrella,
 } from "lucide-react";
 import Link from "next/link";
 import { useAppData } from "@/hooks/use-app-data";
@@ -42,11 +39,34 @@ function getRandomCalendarSelectionColor(currentColor: string): string {
 }
 
 type EventKind = "leave" | "overnight" | "general";
+type CalendarCategory = "leave-overnight" | "outing" | "general" | "proposal";
+type CalendarFilter = "all" | CalendarCategory;
+
+const calendarFilters: { value: CalendarFilter; label: string }[] = [
+  { value: "all", label: "전체" },
+  { value: "leave-overnight", label: "휴가·외박" },
+  { value: "outing", label: "외출" },
+  { value: "general", label: "일반 일정" },
+  { value: "proposal", label: "일정 제안" },
+];
 
 function getEventKind(event: Event): EventKind {
   if (event.type === "OVERNIGHT" || event.overnightId) return "overnight";
   if (event.type === "LEAVE" || event.leaveId || event.rewardLeaveId) return "leave";
   return "general";
+}
+
+function getCalendarCategory(event: Event): CalendarCategory {
+  if (event.type === "LEAVE" || event.type === "OVERNIGHT" || event.leaveId || event.rewardLeaveId || event.overnightId) {
+    return "leave-overnight";
+  }
+  if (event.type === "OUTING") return "outing";
+  if (event.type === "PROPOSAL") return "proposal";
+  return "general";
+}
+
+function matchesCalendarFilter(event: Event, filter: CalendarFilter): boolean {
+  return filter === "all" || getCalendarCategory(event) === filter;
 }
 
 function formatDisplayDate(dateString: string): string {
@@ -56,14 +76,11 @@ function formatDisplayDate(dateString: string): string {
 }
 
 function getEventTypeLabel(event: Event): string {
-  switch (getEventKind(event)) {
-    case "leave":
-      return "휴가";
-    case "overnight":
-      return "외박";
-    default:
-      return event.type === "PROPOSAL" ? "일정 제안" : "일반 일정";
-  }
+  if (event.type === "LEAVE" || event.leaveId || event.rewardLeaveId) return "휴가";
+  if (event.type === "OVERNIGHT" || event.overnightId) return "외박";
+  if (event.type === "OUTING") return "외출";
+  if (event.type === "PROPOSAL") return "일정 제안";
+  return "일반 일정";
 }
 
 function getEventStatusLabel(status: Event["status"]): string {
@@ -79,31 +96,16 @@ function getEventStatusLabel(status: Event["status"]): string {
   }
 }
 
-function getEventIcon(kind: EventKind) {
-  if (kind === "leave") return Umbrella;
-  if (kind === "overnight") return BedDouble;
-  return CalendarDays;
-}
-
 function getEventTone(kind: EventKind) {
-  if (kind === "leave") {
+  if (kind === "leave" || kind === "overnight") {
     return {
-      text: "text-primary",
-      dot: "bg-primary",
-      background: "bg-primary/10",
-    };
-  }
-  if (kind === "overnight") {
-    return {
-      text: "text-accent-foreground",
-      dot: "bg-accent-foreground",
-      background: "bg-accent",
+      text: "text-[#9d174d]",
+      dot: "bg-[#db4380]",
     };
   }
   return {
     text: "text-muted-foreground",
     dot: "bg-muted-foreground",
-    background: "bg-muted",
   };
 }
 
@@ -112,6 +114,7 @@ export default function CalendarPage() {
   const [displayedMonth, setDisplayedMonth] = useState(() => startOfMonth(new Date()));
   const [selectedDate, setSelectedDate] = useState(() => startOfDay(new Date()));
   const [selectedDateColor, setSelectedDateColor] = useState(calendarSelectionColors[0]);
+  const [calendarFilter, setCalendarFilter] = useState<CalendarFilter>("all");
   const [isCalendarExpanded, setIsCalendarExpanded] = useState(true);
   const [isSelectedDateExpanded, setIsSelectedDateExpanded] = useState(true);
   const today = startOfDay(new Date());
@@ -133,6 +136,7 @@ export default function CalendarPage() {
   const selectedDateEvents = data.events
     .filter(
       (event) =>
+        matchesCalendarFilter(event, calendarFilter) &&
         isValidDateString(event.startDate) &&
         isValidDateString(event.endDate) &&
         event.startDate <= selectedDateKey &&
@@ -160,6 +164,7 @@ export default function CalendarPage() {
     return data.events
       .filter(
         (event) =>
+          matchesCalendarFilter(event, calendarFilter) &&
           isValidDateString(event.startDate) &&
           isValidDateString(event.endDate) &&
           event.startDate <= dateKey &&
@@ -231,12 +236,36 @@ export default function CalendarPage() {
         </div>
       </div>
 
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div aria-label="일정 카테고리 필터" className="flex flex-wrap gap-2" role="group">
+          {calendarFilters.map(({ value, label }) => (
+            <button
+              key={value}
+              type="button"
+              aria-pressed={calendarFilter === value}
+              onClick={() => setCalendarFilter(value)}
+              className={`min-h-9 rounded-md border px-3 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-ring ${
+                calendarFilter === value
+                  ? "border-[#1e2d30] bg-[#1e2d30] text-white"
+                  : "border-border bg-[#f8fcfd] hover:bg-muted"
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        <span className="inline-flex items-center gap-2 text-xs text-muted-foreground">
+          <span aria-hidden="true" className="size-3 rounded-sm border border-[#db4380] bg-[#ffe0ed]" />
+          휴가·외박 일정
+        </span>
+      </div>
+
       <div
         id="calendar-grid"
         role="grid"
         aria-label={`${format(displayedMonth, "yyyy년 M월", { locale: ko })} 일정`}
         hidden={!isCalendarExpanded}
-        className="hud-panel overflow-hidden"
+        className="calendar-readable-font hud-panel overflow-hidden"
       >
         <div role="row" className="grid grid-cols-7 border-b border-[#cfd6dc] bg-secondary py-1 text-center text-xs font-bold text-secondary-foreground">
           {weekdays.map((weekday) => (
@@ -250,6 +279,9 @@ export default function CalendarPage() {
               {week.map((day) => {
                 const dayKey = format(day, "yyyy-MM-dd");
                 const dayEvents = getEventsOnDay(day);
+                const hasLeaveOrOvernight = dayEvents.some(
+                  (event) => getCalendarCategory(event) === "leave-overnight",
+                );
                 const isSelected = isSameDay(day, selectedDate);
                 const isCurrentMonth = isSameMonth(day, displayedMonth);
                 const hasOvernightAvailability = performanceOvernightDates.has(dayKey);
@@ -258,7 +290,7 @@ export default function CalendarPage() {
                 const accessibilityLabel = [
                   format(day, "M월 d일 EEEE", { locale: ko }),
                   `${dayEvents.length}개 일정`,
-                  hasOvernightAvailability ? "성과제외박 가능일" : "",
+                  hasOvernightAvailability ? "성과제외박 주기" : "",
                 ].filter(Boolean).join(", ");
 
                 return (
@@ -269,9 +301,15 @@ export default function CalendarPage() {
                       aria-pressed={isSelected}
                       aria-current={isSameDay(day, today) ? "date" : undefined}
                       onClick={() => selectDay(day)}
-                      style={isSelected ? { backgroundColor: selectedDateColor } : undefined}
+                      style={
+                        hasLeaveOrOvernight
+                          ? { backgroundColor: "#ffe0ed" }
+                          : isSelected
+                            ? { backgroundColor: selectedDateColor }
+                            : undefined
+                      }
                       className={`flex min-h-[4.5rem] w-full min-w-0 flex-col items-start gap-0.5 p-1 text-left transition-colors focus-visible:relative focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-ring sm:min-h-20 sm:p-2 ${
-                        isSelected ? "bg-secondary" : "bg-[#f8fcfd] hover:bg-[#eef8fb]"
+                        isSelected ? "ring-2 ring-inset ring-[#142326]" : "bg-[#f8fcfd] hover:bg-[#eef8fb]"
                       } ${isCurrentMonth || isSelected ? "" : "text-muted-foreground/55"}`}
                     >
                       <span className={`grid size-6 shrink-0 place-items-center rounded-full text-xs ${
@@ -285,18 +323,15 @@ export default function CalendarPage() {
                         {hasOvernightAvailability && (
                           <span className="flex min-w-0 items-center gap-1 text-[10px] leading-3 text-[#142326]">
                             <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-[#142326]" />
-                            <BedDouble aria-hidden="true" className="size-3 shrink-0" />
                             <span className="truncate">성과제</span>
                           </span>
                         )}
                         {visibleEvents.map((calendarEvent) => {
                           const kind = getEventKind(calendarEvent);
-                          const Icon = getEventIcon(kind);
                           const tone = getEventTone(kind);
                           return (
                             <span key={calendarEvent.id} title={calendarEvent.title} className={`flex min-w-0 items-center gap-1 text-[10px] leading-3 ${tone.text}`}>
                               <span aria-hidden="true" className={`size-1.5 shrink-0 rounded-full ${tone.dot}`} />
-                              <Icon aria-hidden="true" className="size-3 shrink-0" />
                               <span className="truncate">{calendarEvent.title || getEventTypeLabel(calendarEvent)}</span>
                             </span>
                           );
@@ -345,8 +380,8 @@ export default function CalendarPage() {
 
         <div id="selected-date-content" hidden={!isSelectedDateExpanded}>
           {hasPerformanceOvernight && (
-            <div className="mt-3 flex items-center gap-2 rounded-md bg-accent px-3 py-2 text-sm text-accent-foreground">
-              <BedDouble aria-hidden="true" className="size-4 shrink-0" />
+            <div className="mt-3 flex items-center gap-2 rounded-md bg-[#d9f3ff] px-3 py-2 text-sm text-[#142326]">
+              <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-[#142326]" />
               <span>성과제외박 주기상 가능일</span>
             </div>
           )}
@@ -367,16 +402,13 @@ export default function CalendarPage() {
             <ul className="mt-2 divide-y divide-border">
               {selectedDateEvents.map((event) => {
                 const kind = getEventKind(event);
-                const Icon = getEventIcon(kind);
                 const tone = getEventTone(kind);
                 const dateRange = event.startDate === event.endDate
                   ? formatDisplayDate(event.startDate)
                   : `${formatDisplayDate(event.startDate)} ~ ${formatDisplayDate(event.endDate)}`;
                 return (
                   <li key={event.id} className="flex items-start gap-3 py-3">
-                    <span className={`grid size-9 shrink-0 place-items-center rounded-md ${tone.background} ${tone.text}`}>
-                      <Icon aria-hidden="true" className="size-4" />
-                    </span>
+                    <span aria-hidden="true" className={`mt-2 size-2 shrink-0 rounded-full ${tone.dot}`} />
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                         <h3 className="break-words text-sm font-medium">{event.title || getEventTypeLabel(event)}</h3>

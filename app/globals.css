@@ -15,6 +15,19 @@
   unicode-range: U+1100-11FF, U+3130-318F, U+A960-A97F, U+AC00-D7AF, U+D7B0-D7FF;
 }
 
+.calendar-readable-font {
+  font-family:
+    var(--font-press-start-2p),
+    "ITC Avant Garde Gothic",
+    "Avant Garde Gothic",
+    "Century Gothic",
+    "Pretendard",
+    "Apple SD Gothic Neo",
+    "Malgun Gothic",
+    "RoundedFixedsys",
+    sans-serif;
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);

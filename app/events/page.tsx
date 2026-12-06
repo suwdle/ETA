@@ -33,6 +33,9 @@ type EventDraft = {
   rewardLeaveId: string;
 };
 
+type EventCategory = "leave-overnight" | "outing" | "general" | "proposal";
+type EventFilter = "all" | EventCategory;
+
 const inputClassName =
   "h-11 w-full rounded-md border border-input bg-background px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60";
 
@@ -50,6 +53,29 @@ const eventStatusOptions: { value: EventStatus; label: string }[] = [
   { value: "CONFIRMED", label: "확정" },
   { value: "COMPLETED", label: "완료" },
 ];
+
+const eventFilters: { value: EventFilter; label: string }[] = [
+  { value: "all", label: "전체" },
+  { value: "leave-overnight", label: "휴가·외박" },
+  { value: "outing", label: "외출" },
+  { value: "general", label: "일반 일정" },
+  { value: "proposal", label: "일정 제안" },
+];
+
+function getEventCategory(event: Event): EventCategory {
+  if (
+    event.type === "LEAVE" ||
+    event.type === "OVERNIGHT" ||
+    event.leaveId ||
+    event.rewardLeaveId ||
+    event.overnightId
+  ) {
+    return "leave-overnight";
+  }
+  if (event.type === "OUTING") return "outing";
+  if (event.type === "PROPOSAL") return "proposal";
+  return "general";
+}
 
 function localDateString(): string {
   const today = new Date();
@@ -91,7 +117,7 @@ function getLeaveConnectionLabel(event: Event, data: ReturnType<typeof useAppDat
   }
   if (leaveType === "OTHER") {
     const leave = data.leaves.find((item) => item.id === event.leaveId);
-    return leave ? `기타 휴가 · ${leave.name}` : "기타 휴가";
+    return leave ? `기타휴가 · ${leave.name}` : "기타휴가";
   }
   return undefined;
 }
@@ -128,6 +154,7 @@ export default function EventsPage() {
   const [deleteError, setDeleteError] = useState("");
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [isEventsExpanded, setIsEventsExpanded] = useState(true);
+  const [eventFilter, setEventFilter] = useState<EventFilter>("all");
 
   const nextPerformanceDate = calculateNextPerformanceOvernight(
     data.settings.performanceOvernightBaseDate ?? "",
@@ -138,8 +165,11 @@ export default function EventsPage() {
     : undefined;
   const availableOtherLeaves = data.leaves.filter((leave) => leave.category === "OTHER");
   const sortedEvents = [...data.events].sort((first, second) =>
-    first.startDate.localeCompare(second.startDate) ||
-    (first.startTime ?? "").localeCompare(second.startTime ?? ""),
+    second.startDate.localeCompare(first.startDate) ||
+    (second.startTime ?? "").localeCompare(first.startTime ?? ""),
+  );
+  const filteredEvents = sortedEvents.filter(
+    (event) => eventFilter === "all" || getEventCategory(event) === eventFilter,
   );
 
   function closeForm() {
@@ -343,7 +373,7 @@ export default function EventsPage() {
 
           {draft.type === "LEAVE" && (
             <fieldset className="space-y-4 rounded-md bg-muted/50 p-4">
-              <legend className="px-1 text-sm font-semibold">휴가 사용 연결</legend>
+              <legend className="px-1.0 text-base font-semibold">휴가 사용</legend>
               <div className="grid gap-4 sm:grid-cols-2">
                 <label className="space-y-3 text-sm font-medium">
                   휴가 종류
@@ -360,7 +390,7 @@ export default function EventsPage() {
                   >
                     <option value="REGULAR">정기휴가</option>
                     <option value="REWARD">포상휴가</option>
-                    <option value="OTHER">기타 휴가</option>
+                    <option value="OTHER">기타휴가</option>
                   </select>
                 </label>
                 {draft.leaveType === "REWARD" && (
@@ -384,7 +414,7 @@ export default function EventsPage() {
                 )}
                 {draft.leaveType === "OTHER" && (
                   <label className="space-y-3 text-sm font-medium">
-                    연결할 기타 휴가
+                    연결할 기타휴가
                     <select
                       required
                       value={draft.leaveId}
@@ -406,8 +436,8 @@ export default function EventsPage() {
                   <input
                     required
                     type="number"
-                    min="0.5"
-                    step="0.5"
+                    min="1"
+                    step="1"
                     value={draft.leaveDays}
                     disabled={!isReady}
                     onChange={(event) => setDraft({ ...draft, leaveDays: event.target.value })}
@@ -455,7 +485,7 @@ export default function EventsPage() {
           <div>
             <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-primary">Event Log</p>
             <h2 id="event-list-title" className="mt-1 text-lg font-black">
-              등록된 일정 <span className="text-sm font-semibold text-muted-foreground">({sortedEvents.length})</span>
+              등록된 일정 <span className="text-sm font-semibold text-muted-foreground">({filteredEvents.length})</span>
             </h2>
           </div>
           <button
@@ -473,13 +503,32 @@ export default function EventsPage() {
           </button>
         </div>
         <div id="event-list-content" hidden={!isEventsExpanded}>
+          <div aria-label="일정 카테고리 필터" className="flex flex-wrap gap-2 py-4" role="group">
+            {eventFilters.map(({ value, label }) => (
+              <button
+                key={value}
+                type="button"
+                aria-pressed={eventFilter === value}
+                onClick={() => setEventFilter(value)}
+                className={`min-h-9 rounded-md border px-3 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-ring ${
+                  eventFilter === value
+                    ? "border-[#1e2d30] bg-[#1e2d30] text-white"
+                    : "border-border bg-[#f8fcfd] hover:bg-muted"
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
           {!isReady ? (
             <p className="py-8 text-center text-sm text-muted-foreground">일정을 불러오는 중입니다.</p>
           ) : sortedEvents.length === 0 ? (
             <p className="py-8 text-center text-sm text-muted-foreground">등록된 일정이 없습니다.</p>
+          ) : filteredEvents.length === 0 ? (
+            <p className="py-8 text-center text-sm text-muted-foreground">선택한 카테고리에 등록된 일정이 없습니다.</p>
           ) : (
             <ul className="divide-y divide-border">
-              {sortedEvents.map((event) => {
+              {filteredEvents.map((event) => {
                 const connection = getLeaveConnectionLabel(event, data);
                 return (
                   <li key={event.id} className="flex items-start justify-between gap-3 py-4">

@@ -65,7 +65,7 @@ function draftFromLeave(leave: Leave | RewardLeave): LeaveDraft {
 function parseDays(value: string): number | undefined {
   if (!value.trim()) return undefined;
   const days = Number(value);
-  return Number.isFinite(days) && days >= 0 ? days : undefined;
+  return Number.isInteger(days) && days >= 0 ? days : undefined;
 }
 
 function formatDays(days: number): string {
@@ -119,6 +119,12 @@ export default function LeavePage() {
     REWARD_LEAVE_MAX_DAYS - otherRewardGrantedTotal,
   );
   const otherLeaves = data.leaves.filter((leave) => leave.category === "OTHER");
+  const sortedRewardLeaves = [...data.rewardLeaves].sort((first, second) =>
+    first.grantedAt.localeCompare(second.grantedAt),
+  );
+  const sortedOtherLeaves = [...otherLeaves].sort((first, second) =>
+    first.grantedAt.localeCompare(second.grantedAt),
+  );
   const otherRemaining = otherLeaves.reduce(
     (total, leave) =>
       total + calculateRemainingLeave(leave.grantedDays, leave.usedDays),
@@ -151,7 +157,7 @@ export default function LeavePage() {
     event.preventDefault();
     const usedDays = parseDays(regularUsageValue);
     if (usedDays === undefined || usedDays < regularEventUsage || usedDays > data.settings.regularLeaveDays) {
-      setRegularError("사용일수는 연결된 일정의 사용량 이상이며 정기휴가 총일수를 넘을 수 없습니다.");
+      setRegularError("사용일수는 정수로 입력하고, 연결된 일정의 사용량 이상이며 정기휴가 총일수를 넘을 수 없습니다.");
       return;
     }
     setData((current) => ({ ...current, regularLeaveUsedDays: usedDays }));
@@ -186,7 +192,7 @@ export default function LeavePage() {
       setRewardError(
         increasesBeyondLimit
           ? `포상휴가의 총 부여일수는 ${REWARD_LEAVE_MAX_DAYS}일을 넘을 수 없습니다.`
-          : "포상명과 부여일을 입력하고, 사용일수는 부여일수를 넘지 않게 해 주세요.",
+          : "포상명과 부여일수 및 사용일수는 정수로 입력하고, 사용일수는 부여일수를 넘지 않게 해 주세요.",
       );
       return;
     }
@@ -235,7 +241,7 @@ export default function LeavePage() {
       grantedDays < linkedUsage ||
       !otherDraft.grantedAt
     ) {
-      setOtherError("휴가명과 부여일을 입력하고, 사용일수는 부여일수를 넘지 않게 해 주세요.");
+      setOtherError("휴가명과 부여일수 및 사용일수는 정수로 입력하고, 사용일수는 부여일수를 넘지 않게 해 주세요.");
       return;
     }
 
@@ -295,9 +301,9 @@ export default function LeavePage() {
   }
 
   function removeOther(id: string) {
-    if (!window.confirm("이 기타 휴가를 삭제할까요?")) return;
+    if (!window.confirm("이 기타휴가를 삭제할까요?")) return;
     if (data.events.some((event) => event.leaveId === id)) {
-      window.alert("일정에 연결된 기타 휴가는 먼저 해당 일정을 수정하거나 삭제해 주세요.");
+      window.alert("일정에 연결된 기타휴가는 먼저 해당 일정을 수정하거나 삭제해 주세요.");
       return;
     }
     setData((current) => ({
@@ -335,7 +341,7 @@ export default function LeavePage() {
               type="number"
               min="0"
               max={maxGrantedDays}
-              step="0.5"
+              step="1"
               value={draft.grantedDays}
               disabled={!isReady}
               onChange={(event) => setDraft({ ...draft, grantedDays: event.target.value })}
@@ -353,7 +359,7 @@ export default function LeavePage() {
               required
               type="number"
               min="0"
-              step="0.5"
+              step="1"
               value={draft.usedDays}
               disabled={!isReady}
               onChange={(event) => setDraft({ ...draft, usedDays: event.target.value })}
@@ -431,7 +437,7 @@ export default function LeavePage() {
           </p>
         </article>
         <article className="hud-panel p-4">
-          <p className="text-sm font-bold">기타 휴가</p>
+          <p className="text-sm font-bold">기타휴가</p>
           <p className="mt-3 text-2xl font-black tabular-nums">{formatDays(otherRemaining)} 남음</p>
           <p className="mt-1 text-xs text-muted-foreground">
             {otherLeaves.length}개 휴가 기록
@@ -523,7 +529,7 @@ export default function LeavePage() {
                   type="number"
                   min="0"
                   max={data.settings.regularLeaveDays}
-                  step="0.5"
+                  step="1"
                   value={regularUsageValue}
                   disabled={!isReady}
                   onChange={(event) => setRegularUsageInput(event.target.value)}
@@ -595,7 +601,7 @@ export default function LeavePage() {
               rewardGrantCapacity,
             )}
             <ul className="mt-4 divide-y divide-dashed divide-border">
-              {data.rewardLeaves.map((leave) => (
+              {sortedRewardLeaves.map((leave) => (
                 <li key={leave.id} className="flex items-start justify-between gap-3 py-4">
                   <div className="min-w-0">
                     <p className="font-medium">{leave.name}</p>
@@ -635,7 +641,7 @@ export default function LeavePage() {
             <div className="flex items-start gap-3">
               <BunnyIcon className="mt-1 h-5 w-auto" />
               <div>
-                <h2 id="other-title" className="font-semibold">기타 휴가 상세</h2>
+                <h2 id="other-title" className="font-semibold">기타휴가 상세</h2>
                 <p className="text-sm text-muted-foreground">총 잔여 {formatDays(otherRemaining)}</p>
               </div>
             </div>
@@ -648,7 +654,7 @@ export default function LeavePage() {
               }}
               className="inline-flex min-h-10 items-center gap-2 rounded-md border border-border px-3 text-sm font-medium hover:bg-muted"
             >
-              <BunnyIcon className="h-4 w-auto" /> 기타 휴가 추가
+              <BunnyIcon className="h-4 w-auto" /> 기타휴가 추가
             </button>
             <button
               type="button"
@@ -674,7 +680,7 @@ export default function LeavePage() {
               editingOtherId ? "수정 저장" : "휴가 저장",
             )}
             <ul className="mt-4 divide-y divide-dashed divide-border">
-              {otherLeaves.map((leave) => (
+              {sortedOtherLeaves.map((leave) => (
                 <li key={leave.id} className="flex items-start justify-between gap-3 py-4">
                   <div className="min-w-0">
                     <p className="font-medium">{leave.name}</p>
@@ -703,7 +709,7 @@ export default function LeavePage() {
                 </li>
               ))}
               {otherLeaves.length === 0 && !isAddingOther && (
-                <li className="py-6 text-center text-sm text-muted-foreground">등록된 기타 휴가가 없습니다.</li>
+                <li className="py-6 text-center text-sm text-muted-foreground">등록된 기타휴가가 없습니다.</li>
               )}
             </ul>
           </div>
