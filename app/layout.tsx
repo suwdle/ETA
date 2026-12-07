@@ -16,7 +16,7 @@ const pressStart2P = Press_Start_2P({
 
 export const metadata: Metadata = {
   title: "ETA",
-  description: "ETA는 공군 병사를 위한 개인 휴가 및 일정 관리 플래너입니다.",
+  description: "ETA는 휴가 및 일정 관리 플래너입니다. Newjeans is Five",
   icons: {
     icon: "/bunny.svg",
     shortcut: "/bunny.svg",
