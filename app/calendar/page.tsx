@@ -401,7 +401,7 @@ export default function CalendarPage() {
           {hasPerformanceOvernight && (
             <div className="mt-3 flex items-center gap-2 rounded-md bg-[#d9f3ff] px-3 py-2 text-sm text-[#142326]">
               <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-[#142326]" />
-              <span>성과제외박 주기상 가능일</span>
+              <span>성과제외박 주기일</span>
             </div>
           )}
 
