@@ -72,6 +72,10 @@ function formatDays(days: number): string {
   return `${days.toLocaleString("ko-KR", { maximumFractionDigits: 2 })}일`;
 }
 
+function isLeaveFullyUsed(leave: Pick<Leave, "grantedDays" | "usedDays">): boolean {
+  return leave.usedDays > 0 && calculateRemainingLeave(leave.grantedDays, leave.usedDays) === 0;
+}
+
 function formatDisplayDate(dateString: string): string {
   return isValidDateString(dateString)
     ? format(parseISO(dateString), "yyyy.MM.dd")
@@ -90,6 +94,8 @@ export default function LeavePage() {
   const [otherError, setOtherError] = useState("");
   const [editingOtherId, setEditingOtherId] = useState<string | null>(null);
   const [isAddingOther, setIsAddingOther] = useState(false);
+  const [hideUsedRewardLeaves, setHideUsedRewardLeaves] = useState(false);
+  const [hideUsedOtherLeaves, setHideUsedOtherLeaves] = useState(false);
   const [expandedSections, setExpandedSections] = useState<Record<LeaveSection, boolean>>({
     reward: true,
     other: true,
@@ -122,6 +128,12 @@ export default function LeavePage() {
   );
   const sortedOtherLeaves = [...otherLeaves].sort((first, second) =>
     first.grantedAt.localeCompare(second.grantedAt),
+  );
+  const visibleRewardLeaves = sortedRewardLeaves.filter(
+    (leave) => !hideUsedRewardLeaves || !isLeaveFullyUsed(leave),
+  );
+  const visibleOtherLeaves = sortedOtherLeaves.filter(
+    (leave) => !hideUsedOtherLeaves || !isLeaveFullyUsed(leave),
   );
   const otherRemaining = otherLeaves.reduce(
     (total, leave) =>
@@ -562,6 +574,17 @@ export default function LeavePage() {
               {expandedSections.reward ? "숨기기" : "펼치기"}
             </button>
           </div>
+          <div className="mt-2 flex justify-end">
+            <label className="inline-flex min-h-8 items-center gap-2 text-xs font-medium">
+              <input
+                type="checkbox"
+                checked={hideUsedRewardLeaves}
+                onChange={(event) => setHideUsedRewardLeaves(event.target.checked)}
+                className="size-4 accent-primary"
+              />
+              사용 완료 숨기기
+            </label>
+          </div>
           <div id="reward-content" hidden={!expandedSections.reward}>
             {isAddingReward && renderLeaveForm(
               rewardDraft,
@@ -573,7 +596,7 @@ export default function LeavePage() {
               rewardGrantCapacity,
             )}
             <ul className="mt-4 divide-y divide-dashed divide-border">
-              {sortedRewardLeaves.map((leave) => (
+              {visibleRewardLeaves.map((leave) => (
                 <li key={leave.id} className="flex items-start justify-between gap-1 py-4 sm:gap-3">
                   <div className="min-w-0">
                     <p className="font-medium">{leave.name}</p>
@@ -602,8 +625,10 @@ export default function LeavePage() {
                   </div>
                 </li>
               ))}
-              {data.rewardLeaves.length === 0 && !isAddingReward && (
-                <li className="py-6 text-center text-sm text-muted-foreground">등록된 포상휴가가 없습니다.</li>
+              {visibleRewardLeaves.length === 0 && !isAddingReward && (
+                <li className="py-6 text-center text-sm text-muted-foreground">
+                  {data.rewardLeaves.length === 0 ? "등록된 포상휴가가 없습니다." : "사용 가능한 포상휴가가 없습니다."}
+                </li>
               )}
             </ul>
           </div>
@@ -643,6 +668,17 @@ export default function LeavePage() {
               {expandedSections.other ? "숨기기" : "펼치기"}
             </button>
           </div>
+          <div className="mt-2 flex justify-end">
+            <label className="inline-flex min-h-8 items-center gap-2 text-xs font-medium">
+              <input
+                type="checkbox"
+                checked={hideUsedOtherLeaves}
+                onChange={(event) => setHideUsedOtherLeaves(event.target.checked)}
+                className="size-4 accent-primary"
+              />
+              사용 완료 숨기기
+            </label>
+          </div>
           <div id="other-content" hidden={!expandedSections.other}>
             {isAddingOther && renderLeaveForm(
               otherDraft,
@@ -653,7 +689,7 @@ export default function LeavePage() {
               editingOtherId ? "수정 저장" : "휴가 저장",
             )}
             <ul className="mt-4 divide-y divide-dashed divide-border">
-              {sortedOtherLeaves.map((leave) => (
+              {visibleOtherLeaves.map((leave) => (
                 <li key={leave.id} className="flex items-start justify-between gap-1 py-4 sm:gap-3">
                   <div className="min-w-0">
                     <p className="font-medium">{leave.name}</p>
@@ -682,8 +718,10 @@ export default function LeavePage() {
                   </div>
                 </li>
               ))}
-              {otherLeaves.length === 0 && !isAddingOther && (
-                <li className="py-6 text-center text-sm text-muted-foreground">등록된 기타휴가가 없습니다.</li>
+              {visibleOtherLeaves.length === 0 && !isAddingOther && (
+                <li className="py-6 text-center text-sm text-muted-foreground">
+                  {otherLeaves.length === 0 ? "등록된 기타휴가가 없습니다." : "사용 가능한 기타휴가가 없습니다."}
+                </li>
               )}
             </ul>
           </div>
