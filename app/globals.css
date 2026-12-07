@@ -227,6 +227,15 @@ input[type="date"] {
   text-align: left;
 }
 
+input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]).event-date-filter-input {
+  border: 1px solid #8a9a9e;
+  box-shadow: 2px 2px 0 rgba(30, 45, 48, 0.12);
+}
+
+input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]).event-date-filter-input[aria-invalid="true"] {
+  border-color: var(--destructive);
+}
+
 input[type="time"] {
   width: 100%;
   min-width: 0;

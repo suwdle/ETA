@@ -40,6 +40,7 @@ const inputBaseClassName =
 const inputClassName = `${inputBaseClassName} text-sm`;
 const compactInputClassName = `${inputBaseClassName} text-xs sm:text-sm`;
 const dateInputClassName = `${inputBaseClassName} text-[9px] font-normal sm:text-sm`;
+const dateFilterInputClassName = `${dateInputClassName} event-date-filter-input`;
 
 const eventTypeOptions: { value: EventType; label: string }[] = [
   { value: "GENERAL", label: "일반 일정" },
@@ -208,6 +209,8 @@ export default function EventsPage() {
   const [deleteError, setDeleteError] = useState("");
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [eventFilter, setEventFilter] = useState<EventFilter>("all");
+  const [filterStartDate, setFilterStartDate] = useState("");
+  const [filterEndDate, setFilterEndDate] = useState("");
 
   useEffect(() => {
     if (!isReady) return;
@@ -254,9 +257,23 @@ export default function EventsPage() {
     second.startDate.localeCompare(first.startDate) ||
     (second.startTime ?? "").localeCompare(first.startTime ?? ""),
   );
-  const filteredEvents = sortedEvents.filter(
-    (event) => eventFilter === "all" || getEventCategory(event) === eventFilter,
-  );
+  const hasInvalidDateRange =
+    Boolean(filterStartDate && filterEndDate) && filterStartDate > filterEndDate;
+  const filteredEvents = sortedEvents.filter((event) => {
+    const matchesCategory =
+      eventFilter === "all" || getEventCategory(event) === eventFilter;
+    const hasDateRange = Boolean(filterStartDate || filterEndDate);
+    const matchesDateRange =
+      !hasDateRange ||
+      (
+        isValidDateString(event.startDate) &&
+        isValidDateString(event.endDate) &&
+        (!filterStartDate || event.endDate >= filterStartDate) &&
+        (!filterEndDate || event.startDate <= filterEndDate)
+      );
+
+    return matchesCategory && !hasInvalidDateRange && matchesDateRange;
+  });
 
   function closeForm() {
     setDraft(createEmptyDraft());
@@ -576,6 +593,56 @@ export default function EventsPage() {
           </div>
         </div>
         <div>
+          <div className="space-y-3 border-b-2 border-border py-3" role="group" aria-label="날짜 범위 필터">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-sm font-semibold">날짜로 필터링</p>
+              {(filterStartDate || filterEndDate) && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setFilterStartDate("");
+                    setFilterEndDate("");
+                  }}
+                  className="min-h-8 rounded-md px-2 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
+                >
+                  날짜 초기화
+                </button>
+              )}
+            </div>
+            <div className="grid min-w-0 grid-cols-2 gap-3">
+              <label htmlFor="event-filter-start-date" className="min-w-0 space-y-2 text-xs font-medium">
+                시작일
+                <input
+                  id="event-filter-start-date"
+                  type="date"
+                  value={filterStartDate}
+                  max={filterEndDate || undefined}
+                  aria-invalid={hasInvalidDateRange}
+                  aria-describedby={hasInvalidDateRange ? "event-filter-date-error" : undefined}
+                  onChange={(event) => setFilterStartDate(event.target.value)}
+                  className={dateFilterInputClassName}
+                />
+              </label>
+              <label htmlFor="event-filter-end-date" className="min-w-0 space-y-2 text-xs font-medium">
+                종료일
+                <input
+                  id="event-filter-end-date"
+                  type="date"
+                  value={filterEndDate}
+                  min={filterStartDate || undefined}
+                  aria-invalid={hasInvalidDateRange}
+                  aria-describedby={hasInvalidDateRange ? "event-filter-date-error" : undefined}
+                  onChange={(event) => setFilterEndDate(event.target.value)}
+                  className={dateFilterInputClassName}
+                />
+              </label>
+            </div>
+            {hasInvalidDateRange && (
+              <p id="event-filter-date-error" role="alert" className="text-xs text-destructive">
+                시작일은 종료일보다 늦을 수 없습니다.
+              </p>
+            )}
+          </div>
           <div aria-label="일정 카테고리 필터" className="flex flex-wrap gap-2 py-4" role="group">
             {eventFilters.map(({ value, label }) => (
               <button
@@ -598,7 +665,7 @@ export default function EventsPage() {
           ) : sortedEvents.length === 0 ? (
             <p className="py-8 text-center text-sm text-muted-foreground">등록된 일정이 없습니다.</p>
           ) : filteredEvents.length === 0 ? (
-            <p className="py-8 text-center text-sm text-muted-foreground">선택한 카테고리에 등록된 일정이 없습니다.</p>
+            <p className="py-8 text-center text-sm text-muted-foreground">선택한 날짜와 카테고리에 해당하는 일정이 없습니다.</p>
           ) : (
             <ul className="divide-y divide-border">
               {filteredEvents.map((event) => {
