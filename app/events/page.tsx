@@ -38,7 +38,8 @@ type EventFilter = "all" | EventCategory;
 const inputBaseClassName =
   "h-11 w-full min-w-0 max-w-full rounded-md border border-input bg-background px-3 outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60";
 const inputClassName = `${inputBaseClassName} text-sm`;
-const compactInputClassName = `${inputBaseClassName} text-xs`;
+const compactInputClassName = `${inputBaseClassName} text-xs sm:text-sm`;
+const dateInputClassName = `${inputBaseClassName} text-[9px] font-normal sm:text-sm`;
 
 const eventTypeOptions: { value: EventType; label: string }[] = [
   { value: "GENERAL", label: "일반 일정" },
@@ -364,7 +365,7 @@ export default function EventsPage() {
                 value={draft.startDate}
                 disabled={!isReady}
                 onChange={(event) => setDraft({ ...draft, startDate: event.target.value })}
-                className={compactInputClassName}
+                className={dateInputClassName}
               />
             </label>
             <label className="min-w-0 space-y-3 text-sm font-medium">
@@ -376,7 +377,7 @@ export default function EventsPage() {
                 value={draft.endDate}
                 disabled={!isReady}
                 onChange={(event) => setDraft({ ...draft, endDate: event.target.value })}
-                className={compactInputClassName}
+                className={dateInputClassName}
               />
             </label>
             <label className="min-w-0 space-y-3 text-sm font-medium">
