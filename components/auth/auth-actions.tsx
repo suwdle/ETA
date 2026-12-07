@@ -35,10 +35,10 @@ export function AuthActions() {
   }
 
   return (
-    <div className="ml-auto flex items-center gap-2">
-      {errorMessage && <span className="text-[11px] text-destructive sm:text-xs" role="alert">{errorMessage}</span>}
+    <div className="ml-auto flex min-w-0 items-center justify-end gap-2">
+      {errorMessage && <span className="min-w-0 break-words text-right text-[11px] text-destructive sm:text-xs" role="alert">{errorMessage}</span>}
       <button
-        className="min-h-7 rounded-lg border border-border px-1.5 text-[7px] font-medium text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-60 sm:min-h-9 sm:px-3 sm:text-sm"
+        className="min-h-7 shrink-0 rounded-lg border border-border px-1.5 text-[7px] font-medium text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-60 sm:min-h-9 sm:px-3 sm:text-sm"
         disabled={isSigningOut}
         onClick={() => void signOut()}
         type="button"
