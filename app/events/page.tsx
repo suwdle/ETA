@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { format, parseISO } from "date-fns";
 import {
   BedDouble,
@@ -82,6 +82,25 @@ function getEventCategory(event: Event): EventCategory {
 function localDateString(): string {
   const today = new Date();
   return format(today, "yyyy-MM-dd");
+}
+
+function markPastConfirmedEventsCompleted(events: Event[], today: string): Event[] {
+  let hasChanges = false;
+  const updatedAt = new Date().toISOString();
+  const updatedEvents = events.map((event) => {
+    if (
+      event.status !== "CONFIRMED" ||
+      !isValidDateString(event.endDate) ||
+      event.endDate >= today
+    ) {
+      return event;
+    }
+
+    hasChanges = true;
+    return { ...event, status: "COMPLETED" as const, updatedAt };
+  });
+
+  return hasChanges ? updatedEvents : events;
 }
 
 function createEmptyDraft(): EventDraft {
@@ -186,6 +205,35 @@ export default function EventsPage() {
   const [deleteError, setDeleteError] = useState("");
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [eventFilter, setEventFilter] = useState<EventFilter>("all");
+
+  useEffect(() => {
+    if (!isReady) return;
+
+    setData((currentData) => {
+      const events = markPastConfirmedEventsCompleted(currentData.events, localDateString());
+      return events === currentData.events ? currentData : { ...currentData, events };
+    });
+  }, [data.events, isReady, setData]);
+
+  useEffect(() => {
+    if (!isReady) return;
+
+    let timeoutId: number;
+    const checkAtNextMidnight = () => {
+      const now = new Date();
+      const nextMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+      timeoutId = window.setTimeout(() => {
+        setData((currentData) => {
+          const events = markPastConfirmedEventsCompleted(currentData.events, localDateString());
+          return events === currentData.events ? currentData : { ...currentData, events };
+        });
+        checkAtNextMidnight();
+      }, nextMidnight.getTime() - now.getTime());
+    };
+
+    checkAtNextMidnight();
+    return () => window.clearTimeout(timeoutId);
+  }, [isReady, setData]);
 
   const nextPerformanceDate = calculateNextPerformanceOvernight(
     data.settings.performanceOvernightBaseDate ?? "",
