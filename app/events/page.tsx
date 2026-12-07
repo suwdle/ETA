@@ -35,8 +35,10 @@ type EventDraft = {
 type EventCategory = "leave-overnight" | "outing" | "general" | "proposal";
 type EventFilter = "all" | EventCategory;
 
-const inputClassName =
-  "h-11 w-full min-w-0 max-w-full rounded-md border border-input bg-background px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60";
+const inputBaseClassName =
+  "h-11 w-full min-w-0 max-w-full rounded-md border border-input bg-background px-3 outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60";
+const inputClassName = `${inputBaseClassName} text-sm`;
+const compactInputClassName = `${inputBaseClassName} text-xs`;
 
 const eventTypeOptions: { value: EventType; label: string }[] = [
   { value: "GENERAL", label: "일반 일정" },
@@ -309,8 +311,8 @@ export default function EventsPage() {
               )}
             </div>
           </div>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <label className="space-y-3 text-sm font-medium sm:col-span-2">
+          <div className="grid grid-cols-2 gap-4">
+            <label className="col-span-2 min-w-0 space-y-3 text-sm font-medium">
               제목
               <input
                 required
@@ -321,7 +323,7 @@ export default function EventsPage() {
                 className={inputClassName}
               />
             </label>
-            <label className="space-y-3 text-sm font-medium">
+            <label className="min-w-0 space-y-3 text-sm font-medium">
               종류
               <select
                 value={draft.type}
@@ -341,7 +343,7 @@ export default function EventsPage() {
                 ))}
               </select>
             </label>
-            <label className="space-y-3 text-sm font-medium">
+            <label className="min-w-0 space-y-3 text-sm font-medium">
               상태
               <select
                 value={draft.status}
@@ -362,7 +364,7 @@ export default function EventsPage() {
                 value={draft.startDate}
                 disabled={!isReady}
                 onChange={(event) => setDraft({ ...draft, startDate: event.target.value })}
-                className={inputClassName}
+                className={compactInputClassName}
               />
             </label>
             <label className="min-w-0 space-y-3 text-sm font-medium">
@@ -374,27 +376,27 @@ export default function EventsPage() {
                 value={draft.endDate}
                 disabled={!isReady}
                 onChange={(event) => setDraft({ ...draft, endDate: event.target.value })}
-                className={inputClassName}
+                className={compactInputClassName}
               />
             </label>
-            <label className="space-y-3 text-sm font-medium">
-              시작 시간 <span className="font-normal text-muted-foreground">(선택)</span>
+            <label className="min-w-0 space-y-3 text-sm font-medium">
+              시작시간 <span className="font-normal text-muted-foreground">(선택)</span>
               <input
                 type="time"
                 value={draft.startTime}
                 disabled={!isReady}
                 onChange={(event) => setDraft({ ...draft, startTime: event.target.value })}
-                className={inputClassName}
+                className={compactInputClassName}
               />
             </label>
-            <label className="space-y-3 text-sm font-medium">
+            <label className="min-w-0 space-y-3 text-sm font-medium">
               제안자 <span className="font-normal text-muted-foreground">(선택)</span>
               <input
                 maxLength={60}
                 value={draft.proposer}
                 disabled={!isReady}
                 onChange={(event) => setDraft({ ...draft, proposer: event.target.value })}
-                className={inputClassName}
+                className={compactInputClassName}
               />
             </label>
           </div>
@@ -402,8 +404,8 @@ export default function EventsPage() {
           {draft.type === "LEAVE" && (
             <fieldset className="space-y-4 rounded-md bg-muted/50 p-4">
               <legend className="px-1.0 text-base font-semibold">휴가 사용</legend>
-              <div className="grid gap-4 sm:grid-cols-2">
-                <label className="space-y-3 text-sm font-medium">
+              <div className="grid grid-cols-2 gap-4">
+                <label className="min-w-0 space-y-3 text-sm font-medium">
                   휴가 종류
                   <select
                     value={draft.leaveType}
@@ -422,7 +424,7 @@ export default function EventsPage() {
                   </select>
                 </label>
                 {draft.leaveType === "REWARD" && (
-                  <label className="space-y-3 text-sm font-medium">
+                  <label className="min-w-0 space-y-3 text-sm font-medium">
                     연결할 포상휴가
                     <select
                       required
@@ -441,7 +443,7 @@ export default function EventsPage() {
                   </label>
                 )}
                 {draft.leaveType === "OTHER" && (
-                  <label className="space-y-3 text-sm font-medium">
+                  <label className="min-w-0 space-y-3 text-sm font-medium">
                     연결할 기타휴가
                     <select
                       required
@@ -459,7 +461,7 @@ export default function EventsPage() {
                     </select>
                   </label>
                 )}
-                <label className="space-y-3 text-sm font-medium">
+                <label className="min-w-0 space-y-3 text-sm font-medium">
                   사용일수
                   <input
                     required

@@ -61,7 +61,7 @@ function validateEvent(event: Event, data: AppData): string | undefined {
   }
   if (event.endDate < event.startDate) return "종료일은 시작일보다 빠를 수 없습니다.";
   if (event.startTime && !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(event.startTime)) {
-    return "시작 시간을 올바르게 입력해 주세요.";
+    return "시작시간을 올바르게 입력해 주세요.";
   }
 
   const durationDays =
