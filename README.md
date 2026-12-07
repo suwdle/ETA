@@ -1,13 +1,22 @@
-# ETA
+# ETA🌈
 
-**Essential Timetable for Airforce**는 복무 중 휴가와 개인 일정을 관리하는 웹앱이에요.
+내가 만들고 싶어서 사지방에서 만든 휴가 계획용 웹앱
 
+https://eta-seven-eosin.vercel.app/
 
+![home](public/sample-home.png)
 
-## 주요 기능
-
-- 전역일과 D-Day 확인
-- 정기휴가·기타휴가·성과제외박 관리 및 포상휴가 총 18일 한도 기록
-- 캘린더 및 일정 등록·상태 관리
-- 휴가와 일정 연결 및 사용량 계산
-- 이메일·비밀번호 로그인과 사용자별 서버 저장
+## Framework
+### Frontend
+![nextjs](https://img.shields.io/badge/next.js-000000?style=for-the-badge&logo=nextdotjs&logoColor=white)
+![react](
+https://img.shields.io/badge/-ReactJs-61DAFB?logo=react&logoColor=white&style=for-the-badge)
+![tailwind](
+https://img.shields.io/badge/Tailwind_CSS-grey?style=for-the-badge&logo=tailwind-css&logoColor=38B2AC)
+![vercel](
+https://img.shields.io/badge/Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white
+)
+### Backend
+![vercel](
+https://img.shields.io/badge/Supabase-3ECF8E?style=for-the-badge&logo=supabase&logoColor=white
+)
