@@ -7,7 +7,7 @@ https://eta-seven-eosin.vercel.app/
 ## Looks
 ![home](public/sample-home.png)
 
-![calendar](public/sample-calendar.png)
+![calendar](public/sample-calendar.PNG)
 
 ## Framework
 ### Frontend
