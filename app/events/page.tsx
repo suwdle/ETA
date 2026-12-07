@@ -84,9 +84,12 @@ function localDateString(): string {
   return format(today, "yyyy-MM-dd");
 }
 
-function markPastConfirmedEventsCompleted(events: Event[], today: string): Event[] {
+function markPastConfirmedEventsCompleted(
+  events: Event[],
+  today: string,
+  updatedAt: string,
+): Event[] {
   let hasChanges = false;
-  const updatedAt = new Date().toISOString();
   const updatedEvents = events.map((event) => {
     if (
       event.status !== "CONFIRMED" ||
@@ -209,8 +212,10 @@ export default function EventsPage() {
   useEffect(() => {
     if (!isReady) return;
 
+    const today = localDateString();
+    const updatedAt = new Date().toISOString();
     setData((currentData) => {
-      const events = markPastConfirmedEventsCompleted(currentData.events, localDateString());
+      const events = markPastConfirmedEventsCompleted(currentData.events, today, updatedAt);
       return events === currentData.events ? currentData : { ...currentData, events };
     });
   }, [data.events, isReady, setData]);
@@ -223,8 +228,10 @@ export default function EventsPage() {
       const now = new Date();
       const nextMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
       timeoutId = window.setTimeout(() => {
+        const today = localDateString();
+        const updatedAt = new Date().toISOString();
         setData((currentData) => {
-          const events = markPastConfirmedEventsCompleted(currentData.events, localDateString());
+          const events = markPastConfirmedEventsCompleted(currentData.events, today, updatedAt);
           return events === currentData.events ? currentData : { ...currentData, events };
         });
         checkAtNextMidnight();
