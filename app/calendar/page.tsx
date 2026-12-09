@@ -366,7 +366,7 @@ export default function CalendarPage() {
                           return (
                             <span key={calendarEvent.id} title={calendarEvent.title} className={`flex min-w-0 items-start gap-1 text-[10px] leading-3 sm:items-center ${tone.text}`}>
                               <span aria-hidden="true" className={`mt-[3px] size-1.5 shrink-0 rounded-full sm:mt-0 ${tone.dot}`} />
-                              <span className="min-w-0 break-words sm:truncate">{calendarEvent.title || getEventTypeLabel(calendarEvent)}</span>
+                              <span className="min-w-0 break-words line-clamp-3 sm:line-clamp-none sm:truncate">{calendarEvent.title || getEventTypeLabel(calendarEvent)}</span>
                             </span>
                           );
                         })}
