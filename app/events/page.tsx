@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { format, parseISO } from "date-fns";
 import {
   BedDouble,
@@ -211,6 +211,23 @@ export default function EventsPage() {
   const [eventFilter, setEventFilter] = useState<EventFilter>("all");
   const [filterStartDate, setFilterStartDate] = useState("");
   const [filterEndDate, setFilterEndDate] = useState("");
+  const editDialogRef = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    if (!isFormOpen || !editingId) return;
+
+    const dialog = editDialogRef.current;
+    if (!dialog || dialog.open) return;
+
+    const originalBodyOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    dialog.showModal();
+
+    return () => {
+      document.body.style.overflow = originalBodyOverflow;
+      if (dialog.open) dialog.close();
+    };
+  }, [editingId, isFormOpen]);
 
   useEffect(() => {
     if (!isReady) return;
@@ -276,6 +293,7 @@ export default function EventsPage() {
   });
 
   function closeForm() {
+    if (editDialogRef.current?.open) editDialogRef.current.close();
     setDraft(createEmptyDraft());
     setEditingId(null);
     setFormError("");
@@ -341,6 +359,236 @@ export default function EventsPage() {
     setDeleteError("");
   }
 
+  const eventForm = (
+    <form
+      onSubmit={handleSubmit}
+      className={`hud-panel w-full min-w-0 space-y-4 p-4 sm:p-5 ${
+        editingId
+          ? "max-h-[calc(100dvh-9rem-env(safe-area-inset-bottom))] overflow-y-auto overscroll-contain sm:max-h-[calc(100dvh-10.5rem-env(safe-area-inset-bottom))]"
+          : ""
+      }`}
+    >
+      <h2 id={editingId ? "event-form-title" : undefined} className="text-lg font-black">
+        {editingId ? "일정 수정" : "일정 추가"}
+      </h2>
+      <div className="flex items-start gap-3 rounded-md bg-accent px-4 py-3 text-accent-foreground">
+        <BedDouble aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+        <div className="text-sm">
+          <p className="font-medium">성과제외박 주기</p>
+          {nextPerformanceDate ? (
+            <p className="mt-1">
+              다음 가능일 {formatEventDate(nextPerformanceDate)}
+              {" · "}
+              {data.settings.performanceOvernightNights}박 {data.settings.performanceOvernightDays}일
+              {" · "}
+              {data.settings.performanceOvernightCycleWeeks}주 주기
+            </p>
+          ) : (
+            <p className="mt-1">
+              기준일이 없습니다. 설정 탭에서 기준일을 입력하면 다음 가능일을 확인할 수 있습니다.
+            </p>
+          )}
+        </div>
+      </div>
+      <div className="grid grid-cols-2 gap-4">
+        <label className="col-span-2 min-w-0 space-y-3 text-sm font-medium">
+          제목
+          <input
+            required
+            maxLength={100}
+            value={draft.title}
+            disabled={!isReady}
+            onChange={(event) => setDraft({ ...draft, title: event.target.value })}
+            className={inputClassName}
+          />
+        </label>
+        <label className="min-w-0 space-y-3 text-sm font-medium">
+          종류
+          <select
+            value={draft.type}
+            disabled={!isReady}
+            onChange={(event) => {
+              const type = event.target.value as EventType;
+              setDraft({
+                ...draft,
+                type,
+                status: type === "PROPOSAL" && draft.status === "CONFIRMED" ? "PROPOSED" : draft.status,
+              });
+            }}
+            className={inputClassName}
+          >
+            {eventTypeOptions.map((option) => (
+              <option key={option.value} value={option.value}>{option.label}</option>
+            ))}
+          </select>
+        </label>
+        <label className="min-w-0 space-y-3 text-sm font-medium">
+          상태
+          <select
+            value={draft.status}
+            disabled={!isReady}
+            onChange={(event) => setDraft({ ...draft, status: event.target.value as EventStatus })}
+            className={inputClassName}
+          >
+            {eventStatusOptions.map((option) => (
+              <option key={option.value} value={option.value}>{option.label}</option>
+            ))}
+          </select>
+        </label>
+        <label className="min-w-0 space-y-3 text-sm font-medium">
+          시작일
+          <input
+            required
+            type="date"
+            value={draft.startDate}
+            disabled={!isReady}
+            onChange={(event) => setDraft({ ...draft, startDate: event.target.value })}
+            className={dateInputClassName}
+          />
+        </label>
+        <label className="min-w-0 space-y-3 text-sm font-medium">
+          종료일
+          <input
+            required
+            type="date"
+            min={draft.startDate}
+            value={draft.endDate}
+            disabled={!isReady}
+            onChange={(event) => setDraft({ ...draft, endDate: event.target.value })}
+            className={dateInputClassName}
+          />
+        </label>
+        <label className="min-w-0 space-y-3 text-sm font-medium">
+          시작시간 <span className="font-normal text-muted-foreground">(선택)</span>
+          <input
+            type="time"
+            value={draft.startTime}
+            disabled={!isReady}
+            onChange={(event) => setDraft({ ...draft, startTime: event.target.value })}
+            className={compactInputClassName}
+          />
+        </label>
+        <label className="min-w-0 space-y-3 text-sm font-medium">
+          제안자 <span className="font-normal text-muted-foreground">(선택)</span>
+          <input
+            maxLength={60}
+            value={draft.proposer}
+            disabled={!isReady}
+            onChange={(event) => setDraft({ ...draft, proposer: event.target.value })}
+            className={compactInputClassName}
+          />
+        </label>
+      </div>
+
+      {draft.type === "LEAVE" && (
+        <fieldset className="space-y-4 rounded-md bg-muted/50 p-4">
+          <legend className="px-1.0 text-base font-semibold">휴가 사용</legend>
+          <div className="grid grid-cols-2 gap-4">
+            <label className="min-w-0 space-y-3 text-sm font-medium">
+              휴가 종류
+              <select
+                value={draft.leaveType}
+                disabled={!isReady}
+                onChange={(event) => setDraft({
+                  ...draft,
+                  leaveType: event.target.value as LeaveEventType,
+                  leaveId: "",
+                  rewardLeaveId: "",
+                })}
+                className={inputClassName}
+              >
+                <option value="REGULAR">정기휴가</option>
+                <option value="REWARD">포상휴가</option>
+                <option value="OTHER">기타휴가</option>
+              </select>
+            </label>
+            {draft.leaveType === "REWARD" && (
+              <label className="min-w-0 space-y-3 text-sm font-medium">
+                연결할 포상휴가
+                <select
+                  required
+                  value={draft.rewardLeaveId}
+                  disabled={!isReady}
+                  onChange={(event) => setDraft({ ...draft, rewardLeaveId: event.target.value })}
+                  className={inputClassName}
+                >
+                  <option value="">포상 선택</option>
+                  {data.rewardLeaves.map((leave) => (
+                    <option key={leave.id} value={leave.id}>
+                      {leave.name} · {leave.grantedDays - leave.usedDays}일 남음
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+            {draft.leaveType === "OTHER" && (
+              <label className="min-w-0 space-y-3 text-sm font-medium">
+                연결할 기타휴가
+                <select
+                  required
+                  value={draft.leaveId}
+                  disabled={!isReady}
+                  onChange={(event) => setDraft({ ...draft, leaveId: event.target.value })}
+                  className={inputClassName}
+                >
+                  <option value="">휴가 선택</option>
+                  {availableOtherLeaves.map((leave) => (
+                    <option key={leave.id} value={leave.id}>
+                      {leave.name} · {leave.grantedDays - leave.usedDays}일 남음
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+            <label className="min-w-0 space-y-3 text-sm font-medium">
+              사용일수
+              <input
+                required
+                type="number"
+                min="1"
+                step="1"
+                value={draft.leaveDays}
+                disabled={!isReady}
+                onChange={(event) => setDraft({ ...draft, leaveDays: event.target.value })}
+                className={inputClassName}
+              />
+            </label>
+          </div>
+        </fieldset>
+      )}
+
+      <label className="block space-y-3 text-sm font-medium">
+        설명 <span className="font-normal text-muted-foreground">(선택)</span>
+        <textarea
+          rows={3}
+          maxLength={1000}
+          value={draft.description}
+          disabled={!isReady}
+          onChange={(event) => setDraft({ ...draft, description: event.target.value })}
+          className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
+        />
+      </label>
+
+      {formError && <p role="alert" className="text-sm text-destructive">{formError}</p>}
+      <div className="flex gap-2">
+        <button
+          type="submit"
+          disabled={!isReady}
+          className="min-h-11 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-60"
+        >
+          {editingId ? "수정 저장" : "일정 저장"}
+        </button>
+        <button
+          type="button"
+          onClick={closeForm}
+          className="inline-flex min-h-11 items-center gap-2 rounded-md border border-border px-4 text-sm font-medium hover:bg-muted"
+        >
+          <X aria-hidden="true" className="size-4" /> 취소
+        </button>
+      </div>
+    </form>
+  );
+
   return (
     <section aria-labelledby="events-title" className="space-y-6">
       <header className="flex items-center justify-between gap-3 border-b-2 border-[#1e2d30] pb-4">
@@ -362,226 +610,25 @@ export default function EventsPage() {
         </button>
       </header>
 
-      {isFormOpen && (
-        <form onSubmit={handleSubmit} className="hud-panel w-full min-w-0 space-y-4 p-4 sm:p-5">
-          <h2 className="text-lg font-black">{editingId ? "일정 수정" : "일정 추가"}</h2>
-          <div className="flex items-start gap-3 rounded-md bg-accent px-4 py-3 text-accent-foreground">
-            <BedDouble aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-            <div className="text-sm">
-              <p className="font-medium">성과제외박 주기</p>
-              {nextPerformanceDate ? (
-                <p className="mt-1">
-                  다음 가능일 {formatEventDate(nextPerformanceDate)}
-                  {" · "}
-                  {data.settings.performanceOvernightNights}박 {data.settings.performanceOvernightDays}일
-                  {" · "}
-                  {data.settings.performanceOvernightCycleWeeks}주 주기
-                </p>
-              ) : (
-                <p className="mt-1">
-                  기준일이 없습니다. 설정 탭에서 기준일을 입력하면 다음 가능일을 확인할 수 있습니다.
-                </p>
-              )}
-            </div>
-          </div>
-          <div className="grid grid-cols-2 gap-4">
-            <label className="col-span-2 min-w-0 space-y-3 text-sm font-medium">
-              제목
-              <input
-                required
-                maxLength={100}
-                value={draft.title}
-                disabled={!isReady}
-                onChange={(event) => setDraft({ ...draft, title: event.target.value })}
-                className={inputClassName}
-              />
-            </label>
-            <label className="min-w-0 space-y-3 text-sm font-medium">
-              종류
-              <select
-                value={draft.type}
-                disabled={!isReady}
-                onChange={(event) => {
-                  const type = event.target.value as EventType;
-                  setDraft({
-                    ...draft,
-                    type,
-                    status: type === "PROPOSAL" && draft.status === "CONFIRMED" ? "PROPOSED" : draft.status,
-                  });
-                }}
-                className={inputClassName}
-              >
-                {eventTypeOptions.map((option) => (
-                  <option key={option.value} value={option.value}>{option.label}</option>
-                ))}
-              </select>
-            </label>
-            <label className="min-w-0 space-y-3 text-sm font-medium">
-              상태
-              <select
-                value={draft.status}
-                disabled={!isReady}
-                onChange={(event) => setDraft({ ...draft, status: event.target.value as EventStatus })}
-                className={inputClassName}
-              >
-                {eventStatusOptions.map((option) => (
-                  <option key={option.value} value={option.value}>{option.label}</option>
-                ))}
-              </select>
-            </label>
-            <label className="min-w-0 space-y-3 text-sm font-medium">
-              시작일
-              <input
-                required
-                type="date"
-                value={draft.startDate}
-                disabled={!isReady}
-                onChange={(event) => setDraft({ ...draft, startDate: event.target.value })}
-                className={dateInputClassName}
-              />
-            </label>
-            <label className="min-w-0 space-y-3 text-sm font-medium">
-              종료일
-              <input
-                required
-                type="date"
-                min={draft.startDate}
-                value={draft.endDate}
-                disabled={!isReady}
-                onChange={(event) => setDraft({ ...draft, endDate: event.target.value })}
-                className={dateInputClassName}
-              />
-            </label>
-            <label className="min-w-0 space-y-3 text-sm font-medium">
-              시작시간 <span className="font-normal text-muted-foreground">(선택)</span>
-              <input
-                type="time"
-                value={draft.startTime}
-                disabled={!isReady}
-                onChange={(event) => setDraft({ ...draft, startTime: event.target.value })}
-                className={compactInputClassName}
-              />
-            </label>
-            <label className="min-w-0 space-y-3 text-sm font-medium">
-              제안자 <span className="font-normal text-muted-foreground">(선택)</span>
-              <input
-                maxLength={60}
-                value={draft.proposer}
-                disabled={!isReady}
-                onChange={(event) => setDraft({ ...draft, proposer: event.target.value })}
-                className={compactInputClassName}
-              />
-            </label>
-          </div>
-
-          {draft.type === "LEAVE" && (
-            <fieldset className="space-y-4 rounded-md bg-muted/50 p-4">
-              <legend className="px-1.0 text-base font-semibold">휴가 사용</legend>
-              <div className="grid grid-cols-2 gap-4">
-                <label className="min-w-0 space-y-3 text-sm font-medium">
-                  휴가 종류
-                  <select
-                    value={draft.leaveType}
-                    disabled={!isReady}
-                    onChange={(event) => setDraft({
-                      ...draft,
-                      leaveType: event.target.value as LeaveEventType,
-                      leaveId: "",
-                      rewardLeaveId: "",
-                    })}
-                    className={inputClassName}
-                  >
-                    <option value="REGULAR">정기휴가</option>
-                    <option value="REWARD">포상휴가</option>
-                    <option value="OTHER">기타휴가</option>
-                  </select>
-                </label>
-                {draft.leaveType === "REWARD" && (
-                  <label className="min-w-0 space-y-3 text-sm font-medium">
-                    연결할 포상휴가
-                    <select
-                      required
-                      value={draft.rewardLeaveId}
-                      disabled={!isReady}
-                      onChange={(event) => setDraft({ ...draft, rewardLeaveId: event.target.value })}
-                      className={inputClassName}
-                    >
-                      <option value="">포상 선택</option>
-                      {data.rewardLeaves.map((leave) => (
-                        <option key={leave.id} value={leave.id}>
-                          {leave.name} · {leave.grantedDays - leave.usedDays}일 남음
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                )}
-                {draft.leaveType === "OTHER" && (
-                  <label className="min-w-0 space-y-3 text-sm font-medium">
-                    연결할 기타휴가
-                    <select
-                      required
-                      value={draft.leaveId}
-                      disabled={!isReady}
-                      onChange={(event) => setDraft({ ...draft, leaveId: event.target.value })}
-                      className={inputClassName}
-                    >
-                      <option value="">휴가 선택</option>
-                      {availableOtherLeaves.map((leave) => (
-                        <option key={leave.id} value={leave.id}>
-                          {leave.name} · {leave.grantedDays - leave.usedDays}일 남음
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                )}
-                <label className="min-w-0 space-y-3 text-sm font-medium">
-                  사용일수
-                  <input
-                    required
-                    type="number"
-                    min="1"
-                    step="1"
-                    value={draft.leaveDays}
-                    disabled={!isReady}
-                    onChange={(event) => setDraft({ ...draft, leaveDays: event.target.value })}
-                    className={inputClassName}
-                  />
-                </label>
-              </div>
-            </fieldset>
+          {isFormOpen && !editingId && eventForm}
+          {isFormOpen && editingId && (
+            <dialog
+              ref={editDialogRef}
+              aria-labelledby="event-form-title"
+              aria-modal="true"
+              tabIndex={-1}
+              onCancel={(event) => {
+                event.preventDefault();
+                closeForm();
+              }}
+              onClick={(event) => {
+                if (event.target === event.currentTarget) closeForm();
+              }}
+              className="m-auto top-16 bottom-[calc(5rem+env(safe-area-inset-bottom))] w-[calc(100%-1rem)] max-w-2xl border-0 bg-transparent p-0 text-foreground sm:top-[5.5rem]"
+            >
+              {eventForm}
+            </dialog>
           )}
-
-          <label className="block space-y-3 text-sm font-medium">
-            설명 <span className="font-normal text-muted-foreground">(선택)</span>
-            <textarea
-              rows={3}
-              maxLength={1000}
-              value={draft.description}
-              disabled={!isReady}
-              onChange={(event) => setDraft({ ...draft, description: event.target.value })}
-              className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
-            />
-          </label>
-
-          {formError && <p role="alert" className="text-sm text-destructive">{formError}</p>}
-          <div className="flex gap-2">
-            <button
-              type="submit"
-              disabled={!isReady}
-              className="min-h-11 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-60"
-            >
-              {editingId ? "수정 저장" : "일정 저장"}
-            </button>
-            <button
-              type="button"
-              onClick={closeForm}
-              className="inline-flex min-h-11 items-center gap-2 rounded-md border border-border px-4 text-sm font-medium hover:bg-muted"
-            >
-              <X aria-hidden="true" className="size-4" /> 취소
-            </button>
-          </div>
-        </form>
-      )}
 
       <section aria-labelledby="event-list-title" className="hud-panel p-4 sm:p-5">
         <div className="flex items-center justify-between gap-3 border-b-2 border-[#1e2d30] pb-2">
