@@ -39,6 +39,7 @@ const inputBaseClassName =
   "h-11 w-full min-w-0 max-w-full rounded-md border border-input bg-background px-3 outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60";
 const inputClassName = `${inputBaseClassName} text-sm`;
 const compactInputClassName = `${inputBaseClassName} text-xs sm:text-sm`;
+const timeInputClassName = `${inputBaseClassName} text-[10px] sm:text-sm`;
 const dateInputClassName = `${inputBaseClassName} text-[9px] font-normal sm:text-sm`;
 const dateFilterInputClassName = `${dateInputClassName} event-date-filter-input`;
 
@@ -465,7 +466,7 @@ export default function EventsPage() {
             value={draft.startTime}
             disabled={!isReady}
             onChange={(event) => setDraft({ ...draft, startTime: event.target.value })}
-            className={compactInputClassName}
+            className={timeInputClassName}
           />
         </label>
         <label className="min-w-0 space-y-3 text-sm font-medium">
