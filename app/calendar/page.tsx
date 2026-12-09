@@ -38,7 +38,7 @@ function getRandomCalendarSelectionColor(currentColor: string): string {
   return availableColors[Math.floor(Math.random() * availableColors.length)];
 }
 
-type EventKind = "leave" | "overnight" | "general";
+type EventKind = "leave" | "overnight" | "general" | "plan";
 type CalendarCategory = "leave-overnight" | "outing" | "general";
 type CalendarFilter = "all" | CalendarCategory;
 
@@ -50,6 +50,7 @@ const calendarFilters: { value: CalendarFilter; label: string }[] = [
 ];
 
 function getEventKind(event: Event): EventKind {
+  if (event.status === "PROPOSED") return "plan";
   if (event.type === "OVERNIGHT" || event.overnightId) return "overnight";
   if (event.type === "LEAVE" || event.leaveId || event.rewardLeaveId) return "leave";
   return "general";
@@ -101,7 +102,7 @@ function getEventTypeLabel(event: Event): string {
 function getEventStatusLabel(status: Event["status"]): string {
   switch (status) {
     case "PROPOSED":
-      return "제안";
+      return "계획";
     case "REJECTED":
       return "거절";
     case "CONFIRMED":
@@ -118,13 +119,19 @@ function getEventStatusColor(status: Event["status"]): string {
     case "COMPLETED":
       return "bg-fuchsia-100 text-fuchsia-800";
     case "PROPOSED":
-      return "bg-gray-100 text-gray-700";
+      return "bg-[#d9f3ff] text-[#075985]";
     case "REJECTED":
       return "bg-red-100 text-red-800";
   }
 }
 
 function getEventTone(kind: EventKind) {
+  if (kind === "plan") {
+    return {
+      text: "text-[#075985]",
+      dot: "bg-[#0284c7]",
+    };
+  }
   if (kind === "leave" || kind === "overnight") {
     return {
       text: "text-[#9d174d]",
@@ -289,10 +296,16 @@ export default function CalendarPage() {
             ))}
           </div>
         </div>
-        <span className="inline-flex items-center gap-2 text-xs text-muted-foreground">
-          <span aria-hidden="true" className="size-3 rounded-sm border border-[#db4380] bg-[#ffe0ed]" />
-          휴가·외박 일정
-        </span>
+        <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
+          <span className="inline-flex items-center gap-2">
+            <span aria-hidden="true" className="size-3 rounded-sm border border-[#db4380] bg-[#ffe0ed]" />
+            휴가·외박 일정
+          </span>
+          <span className="inline-flex items-center gap-2">
+            <span aria-hidden="true" className="size-3 rounded-sm border border-[#0284c7] bg-[#d9f3ff]" />
+            계획
+          </span>
+        </div>
       </div>
 
       <div
@@ -314,8 +327,11 @@ export default function CalendarPage() {
                 const dayKey = format(day, "yyyy-MM-dd");
                 const dayEvents = getEventsOnDay(day);
                 const hasLeaveOrOvernight = dayEvents.some(
-                  (event) => getCalendarCategory(event) === "leave-overnight",
+                  (event) =>
+                    event.status !== "PROPOSED" &&
+                    getCalendarCategory(event) === "leave-overnight",
                 );
+                const hasPlannedEvent = dayEvents.some((event) => event.status === "PROPOSED");
                 const isSelected = isSameDay(day, selectedDate);
                 const isCurrentMonth = isSameMonth(day, displayedMonth);
                 const hasOvernightAvailability = performanceOvernightDates.has(dayKey);
@@ -338,9 +354,11 @@ export default function CalendarPage() {
                       style={
                         hasLeaveOrOvernight
                           ? { backgroundColor: "#ffe0ed" }
-                          : isSelected
-                            ? { backgroundColor: selectedDateColor }
-                            : undefined
+                          : hasPlannedEvent
+                            ? { backgroundColor: "#d9f3ff" }
+                            : isSelected
+                              ? { backgroundColor: selectedDateColor }
+                              : undefined
                       }
                       className={`flex min-h-[4.5rem] w-full min-w-0 flex-col items-start gap-0.5 p-1 text-left transition-colors focus-visible:relative focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-ring sm:min-h-20 sm:p-2 ${
                         isSelected ? "ring-2 ring-inset ring-[#142326]" : "bg-[#f8fcfd] hover:bg-[#eef8fb]"

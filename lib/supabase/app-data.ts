@@ -217,7 +217,8 @@ export async function saveAppDataToSupabase(
     memo: item.memo || null,
   }));
   const events = data.events.map((item) => {
-    const leaveType = item.type === "LEAVE" ? getEventLeaveType(item, data) : null;
+    const hasLeaveDetails = item.type === "LEAVE" && item.status !== "PROPOSED";
+    const leaveType = hasLeaveDetails ? getEventLeaveType(item, data) : null;
     return {
       id: item.id,
       user_id: userId,
@@ -228,7 +229,7 @@ export async function saveAppDataToSupabase(
       end_date: item.endDate,
       start_time: item.startTime || null,
       leave_type: leaveType,
-      leave_days: item.type === "LEAVE" ? item.leaveDays ?? null : null,
+      leave_days: hasLeaveDetails ? item.leaveDays ?? null : null,
       leave_id: leaveType === "OTHER" ? item.leaveId ?? null : null,
       reward_leave_id: leaveType === "REWARD" ? item.rewardLeaveId ?? null : null,
       overnight_id: item.type === "OVERNIGHT" ? item.overnightId ?? null : null,

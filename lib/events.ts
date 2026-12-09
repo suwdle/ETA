@@ -36,6 +36,7 @@ function getUsage(event: Event | undefined, data: AppData): Usage | undefined {
   if (
     !event ||
     event.type !== "LEAVE" ||
+    event.status === "PROPOSED" ||
     event.status === "REJECTED" ||
     !event.leaveDays ||
     event.leaveDays <= 0
@@ -70,7 +71,7 @@ function validateEvent(event: Event, data: AppData): string | undefined {
     return "외박 일정은 최대 2박 3일까지 등록할 수 있습니다.";
   }
 
-  if (event.type !== "LEAVE") return undefined;
+  if (event.type !== "LEAVE" || event.status === "PROPOSED") return undefined;
   const leaveType = getLeaveType(event, data);
   if (!leaveType || !Number.isFinite(event.leaveDays) || (event.leaveDays ?? 0) <= 0) {
     return "휴가 종류와 0보다 큰 사용일수를 입력해 주세요.";

@@ -32,7 +32,7 @@ type EventDraft = {
   rewardLeaveId: string;
 };
 
-type EventCategory = "leave-overnight" | "outing" | "general" | "proposal";
+type EventCategory = "leave-overnight" | "outing" | "general" | "plan";
 type EventFilter = "all" | EventCategory;
 
 const inputBaseClassName =
@@ -48,11 +48,10 @@ const eventTypeOptions: { value: EventType; label: string }[] = [
   { value: "LEAVE", label: "휴가" },
   { value: "OUTING", label: "외출" },
   { value: "OVERNIGHT", label: "외박" },
-  { value: "PROPOSAL", label: "일정 제안" },
 ];
 
 const eventStatusOptions: { value: EventStatus; label: string }[] = [
-  { value: "PROPOSED", label: "제안" },
+  { value: "PROPOSED", label: "계획" },
   { value: "REJECTED", label: "거절" },
   { value: "CONFIRMED", label: "확정" },
   { value: "COMPLETED", label: "완료" },
@@ -63,10 +62,11 @@ const eventFilters: { value: EventFilter; label: string }[] = [
   { value: "leave-overnight", label: "휴가·외박" },
   { value: "outing", label: "외출" },
   { value: "general", label: "일반 일정" },
-  { value: "proposal", label: "일정 제안" },
+  { value: "plan", label: "계획" },
 ];
 
 function getEventCategory(event: Event): EventCategory {
+  if (event.status === "PROPOSED") return "plan";
   if (
     event.type === "LEAVE" ||
     event.type === "OVERNIGHT" ||
@@ -77,7 +77,6 @@ function getEventCategory(event: Event): EventCategory {
     return "leave-overnight";
   }
   if (event.type === "OUTING") return "outing";
-  if (event.type === "PROPOSAL") return "proposal";
   return "general";
 }
 
@@ -127,7 +126,8 @@ function createEmptyDraft(): EventDraft {
 }
 
 function getEventTypeLabel(type: EventType): string {
-  return eventTypeOptions.find((option) => option.value === type)?.label ?? "일정";
+  return eventTypeOptions.find((option) => option.value === type)?.label ??
+    (type === "PROPOSAL" ? "일정 제안" : "일정");
 }
 
 function getEventStatusLabel(status: EventStatus): string {
@@ -318,6 +318,7 @@ export default function EventsPage() {
     const currentEvent = editingEvent;
     const eventId = editingId ?? crypto.randomUUID();
     const now = new Date().toISOString();
+    const hasLeaveUsage = draft.type === "LEAVE" && draft.status !== "PROPOSED";
     const event: Event = {
       id: eventId,
       title: draft.title.trim(),
@@ -326,10 +327,10 @@ export default function EventsPage() {
       startDate: draft.startDate,
       endDate: draft.endDate,
       startTime: draft.startTime || undefined,
-      leaveType: draft.type === "LEAVE" ? draft.leaveType : undefined,
-      leaveDays: draft.type === "LEAVE" ? Number(draft.leaveDays) : undefined,
-      leaveId: draft.type === "LEAVE" && draft.leaveType === "OTHER" ? draft.leaveId : undefined,
-      rewardLeaveId: draft.type === "LEAVE" && draft.leaveType === "REWARD"
+      leaveType: hasLeaveUsage ? draft.leaveType : undefined,
+      leaveDays: hasLeaveUsage ? Number(draft.leaveDays) : undefined,
+      leaveId: hasLeaveUsage && draft.leaveType === "OTHER" ? draft.leaveId : undefined,
+      rewardLeaveId: hasLeaveUsage && draft.leaveType === "REWARD"
         ? draft.rewardLeaveId
         : undefined,
       overnightId: draft.type === "OVERNIGHT" ? currentEvent?.overnightId : undefined,
@@ -418,6 +419,7 @@ export default function EventsPage() {
             }}
             className={inputClassName}
           >
+            {draft.type === "PROPOSAL" && <option value="PROPOSAL">일정 제안</option>}
             {eventTypeOptions.map((option) => (
               <option key={option.value} value={option.value}>{option.label}</option>
             ))}
@@ -481,7 +483,7 @@ export default function EventsPage() {
         </label>
       </div>
 
-      {draft.type === "LEAVE" && (
+      {draft.type === "LEAVE" && draft.status !== "PROPOSED" && (
         <fieldset className="space-y-4 rounded-md bg-muted/50 p-4">
           <legend className="px-1.0 text-base font-semibold">휴가 사용</legend>
           <div className="grid grid-cols-2 gap-4">
