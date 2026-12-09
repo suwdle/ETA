@@ -337,6 +337,11 @@ export default function CalendarPage() {
                 const hasOvernightAvailability = performanceOvernightDates.has(dayKey);
                 const visibleEvents = dayEvents.slice(0, hasOvernightAvailability ? 1 : 2);
                 const hiddenCount = dayEvents.length - visibleEvents.length;
+                const eventTitleLineClamp = dayEvents.length > 1
+                  ? "line-clamp-1"
+                  : hasOvernightAvailability
+                    ? "line-clamp-2"
+                    : "line-clamp-3";
                 const accessibilityLabel = [
                   format(day, "M월 d일 EEEE", { locale: ko }),
                   `${dayEvents.length}개 일정`,
@@ -384,7 +389,7 @@ export default function CalendarPage() {
                           return (
                             <span key={calendarEvent.id} title={calendarEvent.title} className={`flex min-w-0 items-start gap-1 text-[10px] leading-3 sm:items-center ${tone.text}`}>
                               <span aria-hidden="true" className={`mt-[3px] size-1.5 shrink-0 rounded-full sm:mt-0 ${tone.dot}`} />
-                              <span className="min-w-0 break-words line-clamp-3 sm:line-clamp-none sm:truncate">{calendarEvent.title || getEventTypeLabel(calendarEvent)}</span>
+                              <span className={`min-w-0 break-words ${eventTitleLineClamp} sm:line-clamp-none sm:truncate`}>{calendarEvent.title || getEventTypeLabel(calendarEvent)}</span>
                             </span>
                           );
                         })}
