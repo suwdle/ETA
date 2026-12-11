@@ -266,6 +266,7 @@ export default function EventsPage() {
   const nextPerformanceDate = calculateNextPerformanceOvernight(
     data.settings.performanceOvernightBaseDate ?? "",
     data.settings.performanceOvernightCycleWeeks,
+    data.settings.dischargeDate,
   );
   const editingEvent = editingId
     ? data.events.find((event) => event.id === editingId)
@@ -387,7 +388,9 @@ export default function EventsPage() {
             </p>
           ) : (
             <p className="mt-1">
-              기준일이 없습니다. 설정 탭에서 기준일을 입력하면 다음 가능일을 확인할 수 있습니다.
+              {isValidDateString(data.settings.dischargeDate)
+                ? "전역일 이후에는 성과제외박 주기가 적용되지 않습니다."
+                : "기준일이 없습니다. 설정 탭에서 기준일을 입력하면 다음 가능일을 확인할 수 있습니다."}
             </p>
           )}
         </div>

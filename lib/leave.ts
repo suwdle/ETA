@@ -28,6 +28,7 @@ export function calculateRewardLeaveRemaining(
 export function calculateNextPerformanceOvernight(
   baseDate: string,
   cycleWeeks: number,
+  dischargeDate = "",
 ): string | null {
   if (
     !isValidDateString(baseDate) ||
@@ -41,5 +42,10 @@ export function calculateNextPerformanceOvernight(
   const daysSinceFirstDate = differenceInCalendarDays(startOfDay(new Date()), firstDate);
   const elapsedCycles = Math.max(0, Math.ceil(daysSinceFirstDate / (cycleWeeks * 7)));
 
-  return format(addWeeks(firstDate, elapsedCycles * cycleWeeks), "yyyy-MM-dd");
+  const nextDate = format(addWeeks(firstDate, elapsedCycles * cycleWeeks), "yyyy-MM-dd");
+  if (isValidDateString(dischargeDate) && nextDate > dischargeDate) {
+    return null;
+  }
+
+  return nextDate;
 }

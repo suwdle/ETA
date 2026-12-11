@@ -164,6 +164,7 @@ export default function CalendarPage() {
       data.settings.performanceOvernightCycleWeeks,
       monthRangeStart,
       monthRangeEnd,
+      data.settings.dischargeDate,
     ),
   );
   const selectedDateKey = format(selectedDate, "yyyy-MM-dd");

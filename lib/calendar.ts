@@ -14,6 +14,7 @@ export function calculatePerformanceOvernightDates(
   cycleWeeks: number,
   rangeStart: string,
   rangeEnd: string,
+  dischargeDate = "",
 ): string[] {
   if (
     !isValidDateString(baseDate) ||
@@ -27,7 +28,10 @@ export function calculatePerformanceOvernightDates(
 
   const firstDate = addWeeks(parseISO(baseDate), cycleWeeks);
   const startDate = parseISO(rangeStart);
-  const endDate = parseISO(rangeEnd);
+  let endDate = parseISO(rangeEnd);
+  if (isValidDateString(dischargeDate) && rangeEnd > dischargeDate) {
+    endDate = parseISO(dischargeDate);
+  }
   if (!isValid(firstDate) || isAfter(startDate, endDate)) return [];
 
   const daysUntilRange = Math.max(0, differenceInCalendarDays(startDate, firstDate));

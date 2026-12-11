@@ -105,6 +105,7 @@ export default function LeavePage() {
   const nextOvernightDate = calculateNextPerformanceOvernight(
     data.settings.performanceOvernightBaseDate ?? "",
     data.settings.performanceOvernightCycleWeeks,
+    data.settings.dischargeDate,
   );
   const regularRemaining = calculateRemainingLeave(
     data.settings.regularLeaveDays,
@@ -473,7 +474,9 @@ export default function LeavePage() {
                   </>
                 ) : (
                   <p className="mt-1 text-xs text-muted-foreground sm:text-sm">
-                    기준일과 주기 설정 후 다음 가능일이 표시됩니다.
+                    {isValidDateString(data.settings.dischargeDate)
+                      ? "전역일 이후에는 성과제외박 주기가 적용되지 않습니다."
+                      : "기준일과 주기 설정 후 다음 가능일이 표시됩니다."}
                   </p>
                 )}
               </div>
