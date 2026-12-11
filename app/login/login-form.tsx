@@ -153,7 +153,7 @@ export function LoginForm() {
 
         {isSignup && (
           <p className="text-xs leading-5 text-muted-foreground">
-            비밀번호는 8자 이상으로 설정해 주세요. 현재는 비밀번호 재설정을 지원하지 않습니다.
+            비밀번호는 8자 이상으로 설정해 주세요. 비밀번호 재설정 메일은 현재 지원하지 않습니다.
           </p>
         )}
 

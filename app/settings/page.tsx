@@ -5,6 +5,7 @@ import { Save } from "lucide-react";
 import { PixelIcon } from "@/components/pixel-icon";
 import { useAppData } from "@/hooks/use-app-data";
 import { isValidDateString } from "@/lib/discharge";
+import { createClient } from "@/lib/supabase/client";
 
 export default function SettingsPage() {
   const { data, setData, isReady } = useAppData();
@@ -17,6 +18,12 @@ export default function SettingsPage() {
   const [overnightNights, setOvernightNights] = useState<string | null>(null);
   const [overnightDays, setOvernightDays] = useState<string | null>(null);
   const [isSaved, setIsSaved] = useState(false);
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [passwordError, setPasswordError] = useState("");
+  const [passwordMessage, setPasswordMessage] = useState("");
+  const [isChangingPassword, setIsChangingPassword] = useState(false);
   const { serviceStartDate = "", dischargeDate } = data.settings;
   const regularLeaveDaysValue = regularLeaveDays ?? String(data.settings.regularLeaveDays);
   const overnightCycleWeeksValue =
@@ -119,6 +126,59 @@ export default function SettingsPage() {
     setOvernightCycleWeeks(null);
     setOvernightNights(null);
     setOvernightDays(null);
+  }
+
+  async function handlePasswordChange(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setPasswordError("");
+    setPasswordMessage("");
+
+    if (newPassword.length < 8) {
+      setPasswordError("새 비밀번호는 8자 이상으로 입력해 주세요.");
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      setPasswordError("새 비밀번호가 서로 일치하지 않습니다.");
+      return;
+    }
+
+    setIsChangingPassword(true);
+    try {
+      const client = createClient();
+      const { data: userData, error: userError } = await client.auth.getUser();
+      if (userError) throw userError;
+      if (!userData.user?.email) {
+        throw new Error("계정 이메일을 확인할 수 없습니다.");
+      }
+
+      const { error: reauthError } = await client.auth.signInWithPassword({
+        email: userData.user.email,
+        password: currentPassword,
+      });
+      if (reauthError) {
+        setPasswordError("현재 비밀번호가 올바르지 않습니다.");
+        return;
+      }
+
+      const { error: updateError } = await client.auth.updateUser({
+        password: newPassword,
+      });
+      if (updateError) {
+        setPasswordError(updateError.message);
+        return;
+      }
+
+      setCurrentPassword("");
+      setNewPassword("");
+      setConfirmPassword("");
+      setPasswordMessage("비밀번호를 변경했습니다.");
+    } catch (error) {
+      setPasswordError(
+        error instanceof Error ? error.message : "비밀번호를 변경하지 못했습니다.",
+      );
+    } finally {
+      setIsChangingPassword(false);
+    }
   }
 
   return (
@@ -295,6 +355,95 @@ export default function SettingsPage() {
           </button>
           {isSaved && <p role="status" className="text-sm text-muted-foreground">저장했습니다.</p>}
         </div>
+      </form>
+
+      <form
+        onSubmit={handlePasswordChange}
+        className="hud-panel w-full min-w-0 max-w-lg space-y-5 p-4 sm:p-5"
+      >
+        <div>
+          <h2 className="text-base font-semibold">비밀번호 변경</h2>
+          <p className="mt-1 text-xs text-muted-foreground">
+            현재 비밀번호를 확인한 뒤 새 비밀번호로 변경합니다.
+          </p>
+        </div>
+        <div className="space-y-3">
+          <label htmlFor="current-password" className="text-sm font-medium">
+            현재 비밀번호
+          </label>
+          <input
+            id="current-password"
+            autoComplete="current-password"
+            type="password"
+            minLength={1}
+            required
+            value={currentPassword}
+            disabled={!isReady || isChangingPassword}
+            onChange={(event) => {
+              setCurrentPassword(event.target.value);
+              setPasswordError("");
+              setPasswordMessage("");
+            }}
+            className="h-12 w-full rounded-md border border-input bg-background px-3 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
+          />
+        </div>
+        <div className="space-y-3">
+          <label htmlFor="new-password" className="text-sm font-medium">
+            새 비밀번호
+          </label>
+          <input
+            id="new-password"
+            autoComplete="new-password"
+            type="password"
+            minLength={8}
+            required
+            value={newPassword}
+            disabled={!isReady || isChangingPassword}
+            onChange={(event) => {
+              setNewPassword(event.target.value);
+              setPasswordError("");
+              setPasswordMessage("");
+            }}
+            className="h-12 w-full rounded-md border border-input bg-background px-3 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
+          />
+        </div>
+        <div className="space-y-3">
+          <label htmlFor="confirm-new-password" className="text-sm font-medium">
+            새 비밀번호 확인
+          </label>
+          <input
+            id="confirm-new-password"
+            autoComplete="new-password"
+            type="password"
+            minLength={8}
+            required
+            value={confirmPassword}
+            disabled={!isReady || isChangingPassword}
+            onChange={(event) => {
+              setConfirmPassword(event.target.value);
+              setPasswordError("");
+              setPasswordMessage("");
+            }}
+            className="h-12 w-full rounded-md border border-input bg-background px-3 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
+          />
+        </div>
+        {passwordError && (
+          <p role="alert" className="text-sm text-destructive">
+            {passwordError}
+          </p>
+        )}
+        {passwordMessage && (
+          <p role="status" className="text-sm text-muted-foreground">
+            {passwordMessage}
+          </p>
+        )}
+        <button
+          type="submit"
+          disabled={!isReady || isChangingPassword}
+          className="min-h-11 rounded-md border-2 border-foreground bg-primary px-4 text-sm font-bold text-primary-foreground shadow-[2px_2px_0_var(--foreground)] disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          {isChangingPassword ? "변경 중..." : "비밀번호 변경"}
+        </button>
       </form>
 
     </section>
