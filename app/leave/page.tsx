@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { format, parseISO } from "date-fns";
 import { ChevronDown, Pencil, Trash2 } from "lucide-react";
 import Link from "next/link";
@@ -100,6 +100,23 @@ export default function LeavePage() {
     reward: true,
     other: true,
   });
+  const editDialogRef = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    if (!editingRewardId && !editingOtherId) return;
+
+    const dialog = editDialogRef.current;
+    if (!dialog || dialog.open) return;
+
+    const originalBodyOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    dialog.showModal();
+
+    return () => {
+      document.body.style.overflow = originalBodyOverflow;
+      if (dialog.open) dialog.close();
+    };
+  }, [editingOtherId, editingRewardId]);
 
   const regularUsageValue = regularUsageInput ?? String(data.regularLeaveUsedDays);
   const nextOvernightDate = calculateNextPerformanceOvernight(
@@ -284,6 +301,7 @@ export default function LeavePage() {
   }
 
   function editReward(leave: RewardLeave) {
+    cancelOtherEdit();
     expandSection("reward");
     setRewardDraft(draftFromLeave(leave));
     setEditingRewardId(leave.id);
@@ -292,6 +310,7 @@ export default function LeavePage() {
   }
 
   function editOther(leave: Leave) {
+    cancelRewardEdit();
     expandSection("other");
     setOtherDraft(draftFromLeave(leave));
     setEditingOtherId(leave.id);
@@ -331,9 +350,22 @@ export default function LeavePage() {
     onCancel: () => void,
     submitLabel: string,
     maxGrantedDays?: number,
+    formTitle?: string,
   ) {
     return (
-      <form onSubmit={onSubmit} className="hud-panel mt-4 space-y-4 p-4">
+      <form
+        onSubmit={onSubmit}
+        className={`hud-panel ${
+          formTitle
+            ? "max-h-[calc(100dvh-9rem-env(safe-area-inset-bottom))] overflow-y-auto overscroll-contain"
+            : "mt-4"
+        } space-y-4 p-4 sm:p-5`}
+      >
+        {formTitle && (
+          <h2 id="leave-edit-form-title" className="text-lg font-black">
+            {formTitle}
+          </h2>
+        )}
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="space-y-3 text-sm font-medium">
             이름
@@ -345,38 +377,42 @@ export default function LeavePage() {
               className={inputClassName}
             />
           </label>
-          <label className="space-y-3 text-sm font-medium">
-            획득일수
-            <input
-              required
-              type="number"
-              min="0"
-              max={maxGrantedDays}
-              step="1"
-              value={draft.grantedDays}
-              disabled={!isReady}
-              onChange={(event) => setDraft({ ...draft, grantedDays: event.target.value })}
-              className={inputClassName}
-            />
-            {maxGrantedDays !== undefined && (
-              <span className="text-xs font-normal text-muted-foreground">
-                추가 가능한 부여량: {formatDays(maxGrantedDays)}
-              </span>
-            )}
-          </label>
-          <label className="space-y-3 text-sm font-medium">
-            사용일수
-            <input
-              required
-              type="number"
-              min="0"
-              step="1"
-              value={draft.usedDays}
-              disabled={!isReady}
-              onChange={(event) => setDraft({ ...draft, usedDays: event.target.value })}
-              className={inputClassName}
-            />
-          </label>
+          <div className="grid grid-cols-2 gap-4 sm:contents">
+            <label className="min-w-0 space-y-3 text-sm font-medium">
+              획득일수
+              <input
+                required
+                type="number"
+                min="0"
+                max={maxGrantedDays}
+                step="1"
+                value={draft.grantedDays}
+                disabled={!isReady}
+                onChange={(event) => setDraft({ ...draft, grantedDays: event.target.value })}
+                className={inputClassName}
+              />
+              {maxGrantedDays !== undefined && (
+                <span className="text-xs font-normal text-muted-foreground">
+                  <span className="sm:hidden">추가 가능: </span>
+                  <span className="hidden sm:inline">추가 가능: </span>
+                  {formatDays(maxGrantedDays)}
+                </span>
+              )}
+            </label>
+            <label className="min-w-0 space-y-3 text-sm font-medium">
+              사용일수
+              <input
+                required
+                type="number"
+                min="0"
+                step="1"
+                value={draft.usedDays}
+                disabled={!isReady}
+                onChange={(event) => setDraft({ ...draft, usedDays: event.target.value })}
+                className={inputClassName}
+              />
+            </label>
+          </div>
           <label className="space-y-3 text-sm font-medium">
             획득일
             <input
@@ -589,13 +625,13 @@ export default function LeavePage() {
             </label>
           </div>
           <div id="reward-content" hidden={!expandedSections.reward}>
-            {isAddingReward && renderLeaveForm(
+            {isAddingReward && !editingRewardId && renderLeaveForm(
               rewardDraft,
               setRewardDraft,
               rewardError,
               saveReward,
               cancelRewardEdit,
-              editingRewardId ? "수정 저장" : "포상 저장",
+              "포상 저장",
               rewardGrantCapacity,
             )}
             <ul className="mt-4 divide-y divide-dashed divide-border">
@@ -683,13 +719,13 @@ export default function LeavePage() {
             </label>
           </div>
           <div id="other-content" hidden={!expandedSections.other}>
-            {isAddingOther && renderLeaveForm(
+            {isAddingOther && !editingOtherId && renderLeaveForm(
               otherDraft,
               setOtherDraft,
               otherError,
               saveOther,
               cancelOtherEdit,
-              editingOtherId ? "수정 저장" : "휴가 저장",
+              "휴가 저장",
             )}
             <ul className="mt-4 divide-y divide-dashed divide-border">
               {visibleOtherLeaves.map((leave) => (
@@ -730,6 +766,48 @@ export default function LeavePage() {
           </div>
         </section>
       </div>
+
+      {(editingRewardId || editingOtherId) && (
+        <dialog
+          ref={editDialogRef}
+          aria-labelledby="leave-edit-form-title"
+          aria-modal="true"
+          tabIndex={-1}
+          onCancel={(event) => {
+            event.preventDefault();
+            if (editingRewardId) cancelRewardEdit();
+            else cancelOtherEdit();
+          }}
+          onClick={(event) => {
+            if (event.target !== event.currentTarget) return;
+            if (editingRewardId) cancelRewardEdit();
+            else cancelOtherEdit();
+          }}
+          className="m-auto top-16 bottom-[calc(5rem+env(safe-area-inset-bottom))] w-[calc(100%-1rem)] max-w-2xl border-0 bg-transparent p-0 text-foreground sm:top-[5.5rem]"
+        >
+          {editingRewardId
+            ? renderLeaveForm(
+                rewardDraft,
+                setRewardDraft,
+                rewardError,
+                saveReward,
+                cancelRewardEdit,
+                "수정 저장",
+                rewardGrantCapacity,
+                "포상휴가 수정",
+              )
+            : renderLeaveForm(
+                otherDraft,
+                setOtherDraft,
+                otherError,
+                saveOther,
+                cancelOtherEdit,
+                "수정 저장",
+                undefined,
+                "기타휴가 수정",
+              )}
+        </dialog>
+      )}
     </section>
   );
 }
