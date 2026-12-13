@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { format, parseISO } from "date-fns";
-import { ChevronDown, Pencil, Trash2 } from "lucide-react";
+import { ChevronDown, Pencil, Trash2, X } from "lucide-react";
 import Link from "next/link";
 import { REWARD_LEAVE_MAX_DAYS } from "@/data/defaults";
 import { PixelIcon } from "@/components/pixel-icon";
@@ -449,7 +449,7 @@ export default function LeavePage() {
             onClick={onCancel}
             className="inline-flex min-h-10 items-center gap-2 rounded-md border border-border px-3 text-sm font-medium hover:bg-muted"
           >
-            <BunnyIcon className="h-4 w-auto" />
+            <X aria-hidden="true" className="size-4" />
             취소
           </button>
         </div>
