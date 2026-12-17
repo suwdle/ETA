@@ -4,10 +4,16 @@
 
 https://eta-seven-eosin.vercel.app/
 
+## 기능
+- 휴가 및 외출 등 중요한 일정을 저장 및 공유
+- 사용한 휴가 및 현재 보유한 휴가 확인
+- 전역일 계산
 ## Looks
 ![home](public/sample-home.png)
 
 ![calendar](public/sample-calendar.PNG)
+
+![hue](public/hue.PNG)
 
 ## Framework
 ### Frontend
