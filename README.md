@@ -10,11 +10,12 @@ https://eta-seven-eosin.vercel.app/
 - 전역일 계산
 ## Looks
 ![home](public/sample-home.png)
-
+**뉴진스는 다섯이야**...
 ![calendar](public/sample-calendar.PNG)
 
 ![hue](public/hue.PNG)
-
+- 성과제 외박 주기 계산 및 포상/위로 휴가 저장
+- 일정에서 휴가 사용시 자동 반영
 ## Framework
 ### Frontend
 ![nextjs](https://img.shields.io/badge/next.js-000000?style=for-the-badge&logo=nextdotjs&logoColor=white)
